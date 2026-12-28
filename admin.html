@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <title>電訊服務神秘顧客問卷 · 主管後台</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --ink-2: #475569;
+      --ink-3: #64748b;
+      --pass: #16a34a;
+      --pass-bg: #f0fdf4;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --fail: #dc2626;
+      --fail-bg: #fef2f2;
+      --blue: #0284c7;
+      --blue-bg: #f0f9ff;
+      --purple: #7c3aed;
+      --purple-bg: #f5f3ff;
+      --font: "PingFang HK", "Microsoft JhengHei", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--ink);
+      font-family: var(--font); font-size: 14px; line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .hidden { display: none !important; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: #0f172a; color: #f8fafc;
+      padding: 12px 20px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.2);
+    }
+    .brand-title { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 11.5px; color: #94a3b8; }
+    .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 38px; padding: 0 14px;
+      border-radius: 9px; border: 1px solid transparent;
+      font-family: inherit; font-size: 13.5px; font-weight: 700;
+      cursor: pointer; text-decoration: none;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-xlsx { background: #16a34a; color: #ffffff; }
+    .btn-xlsx:hover:not(:disabled) { background: #15803d; }
+    .btn-blue { background: #0284c7; color: #ffffff; }
+    .btn-blue:hover:not(:disabled) { background: #0369a1; }
+    .btn-dark { background: #0f172a; color: #ffffff; }
+    .btn-danger { background: #dc2626; color: #ffffff; }
+    .btn-danger:hover:not(:disabled) { background: #b91c1c; }
+    .btn-danger-outline { background: #ffffff; color: #dc2626; border-color: #fecaca; }
+    .btn-danger-outline:hover:not(:disabled) { background: #fef2f2; }
+    .btn-outline-light { background: rgba(255,255,255,0.1); color: #ffffff; border-color: rgba(255,255,255,0.22); }
+    .btn-outline { background: #ffffff; color: var(--ink); border-color: var(--border-strong); }
+    .btn-sm { min-height: 32px; padding: 0 10px; font-size: 12.5px; border-radius: 7px; }
+
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 20px 16px 48px; }
+
+    /* ---- Main Tabs ---- */
+    .tab-bar {
+      display: flex; gap: 8px; margin-bottom: 18px;
+      border-bottom: 2px solid var(--border); padding-bottom: 10px;
+    }
+    .tab-btn {
+      padding: 9px 18px; border-radius: 10px; border: 1.5px solid var(--border-strong);
+      background: #ffffff; color: var(--ink-2); font-family: inherit; font-size: 14px; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .tab-btn.active { background: #0f172a; border-color: #0f172a; color: #ffffff; }
+    .tab-cnt {
+      padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+      background: rgba(15,23,42,0.08); color: var(--ink-2);
+    }
+    .tab-btn.active .tab-cnt { background: rgba(255,255,255,0.2); color: #ffffff; }
+
+    /* ---- PIN Gate ---- */
+    .pin-card {
+      max-width: 380px; margin: 64px auto;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 28px 24px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      text-align: center;
+    }
+    .pin-icon {
+      width: 52px; height: 52px; margin: 0 auto 14px;
+      border-radius: 14px; background: #0f172a; color: #38bdf8;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .pin-input {
+      width: 100%; height: 48px; margin: 14px 0 12px;
+      border: 1.5px solid var(--border-strong); border-radius: 11px;
+      font-size: 20px; font-weight: 800; text-align: center; letter-spacing: 0.25em; font-family: inherit;
+    }
+    .pin-input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(2,132,199,0.14); }
+    .pin-err { color: var(--fail); font-size: 13px; font-weight: 600; min-height: 20px; margin-bottom: 8px; }
+
+    .toolbar, .gen-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px 16px; margin-bottom: 16px;
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px;
+    }
+    .gen-card { border: 1.5px solid #bae6fd; background: #f8fafc; }
+    .filter-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+    .f-group label { display: block; font-size: 11.5px; font-weight: 700; color: var(--ink-3); margin-bottom: 4px; }
+    .input, .select {
+      height: 38px; padding: 0 10px;
+      border: 1px solid var(--border-strong); border-radius: 8px;
+      background: #ffffff; color: var(--ink); font-family: inherit; font-size: 13.5px;
+    }
+
+    .gen-banner {
+      background: var(--pass-bg); border: 1.5px solid #86efac; color: #166534;
+      border-radius: 12px; padding: 12px 16px; margin-bottom: 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      font-weight: 700;
+    }
+
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px; margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px;
+      box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+    }
+    .kpi-label { font-size: 12px; font-weight: 700; color: var(--ink-3); }
+    .kpi-val { font-size: 28px; font-weight: 800; color: var(--ink); margin: 4px 0; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 12px; color: var(--ink-3); }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden;
+      box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+    }
+    .card-head {
+      padding: 14px 16px; border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .card-title { margin: 0; font-size: 15px; font-weight: 800; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th {
+      background: var(--subtle); color: var(--ink-2); font-weight: 700;
+      text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border);
+      white-space: nowrap; font-size: 12.5px;
+    }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:hover td { background: #f8fafc; }
+
+    .pill {
+      display: inline-flex; align-items: center; padding: 2px 9px;
+      border-radius: 999px; font-size: 11.5px; font-weight: 800; white-space: nowrap;
+    }
+    .p-blue { background: var(--blue-bg); color: var(--blue); }
+    .p-purple { background: var(--purple-bg); color: var(--purple); }
+    .p-warn { background: var(--warn-bg); color: var(--warn); }
+    .p-pass { background: var(--pass-bg); color: var(--pass); }
+    .p-muted { background: #e2e8f0; color: var(--ink-2); }
+
+    .link-cell {
+      max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: var(--blue);
+    }
+
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 80; background: rgba(15,23,42,0.55);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      width: 100%; max-width: 820px; max-height: 88vh;
+      background: var(--surface); border-radius: 16px;
+      display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 20px 50px rgba(15,23,42,0.28);
+    }
+    .modal-head { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .modal-body { padding: 16px 18px 24px; overflow-y: auto; }
+    .detail-sec { margin-bottom: 16px; padding: 12px 14px; background: var(--subtle); border: 1px solid var(--border); border-radius: 12px; }
+    .detail-sec h4 { margin: 0 0 10px; font-size: 14px; font-weight: 800; color: var(--ink); }
+    .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; }
+    .detail-item { font-size: 13px; }
+    .detail-k { color: var(--ink-3); font-size: 11.5px; font-weight: 700; }
+    .detail-v { color: var(--ink); font-weight: 600; word-break: break-word; white-space: pre-wrap; }
+
+    @media (max-width: 820px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .detail-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <div class="brand-title">電訊服務神秘顧客問卷 · 主管後台</div>
+      <div class="brand-sub">批量生成專屬連結 · 即時追蹤進度 · Excel 數據匯出</div>
+    </div>
+    <div id="top-actions" class="top-actions hidden">
+      <a id="btn-open-sheet" href="#" target="_blank" rel="noopener" class="btn btn-outline-light">Google Sheet ↗</a>
+      <button type="button" id="btn-refresh" class="btn btn-outline-light">重新整理</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- PIN Gate -->
+    <section id="pin-view" class="pin-card">
+      <div class="pin-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </div>
+      <h2 style="margin:0 0 4px;font-size:19px;font-weight:800;">主管登入</h2>
+      <p style="margin:0;color:var(--ink-3);font-size:13px;">請輸入主管密碼以管理專屬連結及下載問卷數據</p>
+      <input type="password" id="pin-input" class="pin-input" placeholder="••••" inputmode="numeric" />
+      <div id="pin-err" class="pin-err"></div>
+      <button type="button" id="btn-login" class="btn btn-dark" style="width:100%;">登入後台</button>
+    </section>
+
+    <!-- Main Dashboard -->
+    <section id="dash-view" class="hidden">
+      <div class="tab-bar">
+        <button type="button" id="tab-resp" class="tab-btn active">已提交問卷 (Responses) <span id="tab-cnt-resp" class="tab-cnt tabular">0</span></button>
+        <button type="button" id="tab-links" class="tab-btn">專屬連結管理 (Unique Links) <span id="tab-cnt-links" class="tab-cnt tabular">0</span></button>
+      </div>
+
+      <!-- ================= TAB 2: UNIQUE LINKS ================= -->
+      <div id="pane-links" class="hidden">
+        <div class="gen-card">
+          <div class="filter-row" style="flex:1;">
+            <div class="f-group">
+              <label>生成數量 (1 – 1000) *</label>
+              <input type="number" id="gen-count" class="input tabular" value="300" min="1" max="1000" style="width:130px;font-weight:800;" />
+            </div>
+            <div class="f-group">
+              <label>批次名稱（選填，方便分類匯出）</label>
+              <input type="text" id="gen-batch" class="input" placeholder="例如：Wave1_300" style="width:220px;" />
+            </div>
+          </div>
+          <button type="button" id="btn-gen-links" class="btn btn-blue">生成專屬連結 ＋</button>
+        </div>
+
+        <div id="gen-banner" class="gen-banner hidden">
+          <span id="gen-banner-text"></span>
+          <button type="button" id="btn-export-last-batch" class="btn btn-xlsx btn-sm">立即下載此批次 Excel (.xlsx)</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">總專屬連結數（篩選後）</div>
+            <div id="tkpi-total" class="kpi-val tabular">0</div>
+            <div id="tkpi-total-sub" class="kpi-sub">全部：0 條</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">未開始 (Pending)</div>
+            <div id="tkpi-pending" class="kpi-val tabular" style="color:var(--ink-2);">0</div>
+            <div class="kpi-sub">尚未開啟／填寫</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">填寫中 (In Progress)</div>
+            <div id="tkpi-progress" class="kpi-val tabular" style="color:var(--warn);">0</div>
+            <div class="kpi-sub">已自動儲存雲端草稿</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">已完成 (Completed)</div>
+            <div id="tkpi-done" class="kpi-val tabular" style="color:var(--pass);">0</div>
+            <div class="kpi-sub">已提交並鎖定</div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="filter-row">
+            <div class="f-group">
+              <label>批次 (Batch)</label>
+              <select id="tf-batch" class="select"><option value="">全部批次</option></select>
+            </div>
+            <div class="f-group">
+              <label>狀態 (Status)</label>
+              <select id="tf-status" class="select">
+                <option value="">全部狀態</option>
+                <option value="Pending">未開始 (Pending)</option>
+                <option value="In Progress">填寫中 (In Progress)</option>
+                <option value="Completed">已完成 (Completed)</option>
+              </select>
+            </div>
+            <div class="f-group">
+              <label>搜尋（Token / 編號）</label>
+              <input type="text" id="tf-q" class="input" placeholder="輸入關鍵字…" />
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="btn-clear-tfilter" class="btn btn-outline btn-sm">重設篩選</button>
+            <button type="button" id="btn-export-links" class="btn btn-xlsx">下載篩選連結 Excel (.xlsx)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">專屬連結列表</h3>
+            <span id="ltable-count" class="pill p-blue tabular">0 條</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Token</th>
+                  <th>批次 (Batch)</th>
+                  <th>狀態</th>
+                  <th>專屬連結 (Unique Link)</th>
+                  <th>最後草稿儲存</th>
+                  <th>提交時間</th>
+                  <th>問卷編號</th>
+                  <th>複製</th>
+                </tr>
+              </thead>
+              <tbody id="ltbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= TAB 1: RESPONSES ================= -->
+      <div id="pane-resp">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">總提交份數（篩選後）</div>
+            <div id="kpi-total" class="kpi-val tabular">0</div>
+            <div id="kpi-total-sub" class="kpi-sub">全部紀錄：0 份</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">第 1 期任務（電話）</div>
+            <div id="kpi-t1" class="kpi-val tabular" style="color:var(--blue);">0</div>
+            <div class="kpi-sub">Type 1</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">第 2 期任務（電話）</div>
+            <div id="kpi-t2" class="kpi-val tabular" style="color:var(--warn);">0</div>
+            <div class="kpi-sub">Type 2</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">第 3 期任務（電話+門市+線上）</div>
+            <div id="kpi-t3" class="kpi-val tabular" style="color:var(--purple);">0</div>
+            <div class="kpi-sub">Type 3</div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="filter-row">
+            <div class="f-group">
+              <label>評核類型</label>
+              <select id="f-type" class="select">
+                <option value="">全部類型</option>
+                <option value="1">第 1 期（電話）</option>
+                <option value="2">第 2 期（電話）</option>
+                <option value="3">第 3 期（電話+門市+線上）</option>
+              </select>
+            </div>
+            <div class="f-group">
+              <label>電訊商</label>
+              <select id="f-telco" class="select"><option value="">全部電訊商</option></select>
+            </div>
+            <div class="f-group">
+              <label>開始日期（電話評核日）</label>
+              <input type="date" id="f-from" class="input" />
+            </div>
+            <div class="f-group">
+              <label>結束日期</label>
+              <input type="date" id="f-to" class="input" />
+            </div>
+            <div class="f-group">
+              <label>搜尋（姓名 / 電話 / Token）</label>
+              <input type="text" id="f-q" class="input" placeholder="輸入關鍵字…" />
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="btn-clear-filter" class="btn btn-outline btn-sm">重設篩選</button>
+            <button type="button" id="btn-batch-del" class="btn btn-danger-outline">按日期批量刪除</button>
+            <button type="button" id="btn-export-resp" class="btn btn-xlsx">下載問卷數據 Excel (.xlsx)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">已提交問卷列表</h3>
+            <span id="table-count" class="pill p-blue tabular">0 份</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>編號</th>
+                  <th>Token</th>
+                  <th>提交時間</th>
+                  <th>神秘顧客</th>
+                  <th>手機號碼</th>
+                  <th>電訊商</th>
+                  <th>評核類型</th>
+                  <th>電話評核日</th>
+                  <th>電話計劃</th>
+                  <th>門市計劃</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="detail-modal" class="modal-bg hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong id="modal-title" style="font-size:16px;">問卷詳情</strong>
+        <button type="button" id="btn-close-modal" class="btn btn-outline btn-sm">關閉 ✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Batch Delete Modal -->
+  <div id="del-modal" class="modal-bg hidden" role="dialog" aria-modal="true">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="modal-head">
+        <strong style="font-size:16px;color:var(--fail);">按日期範圍批量刪除問卷數據</strong>
+        <button type="button" id="btn-close-del" class="btn btn-outline btn-sm">關閉 ✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="f-group" style="margin-bottom:12px;">
+          <label>日期篩選依據</label>
+          <select id="del-field" class="select" style="width:100%;">
+            <option value="Submitted_At">提交日期 (Submitted_At)</option>
+            <option value="E_DATE">電話評核日期 (E_DATE)</option>
+          </select>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+          <div class="f-group">
+            <label>開始日期 *</label>
+            <input type="date" id="del-from" class="input" style="width:100%;" />
+          </div>
+          <div class="f-group">
+            <label>結束日期 *</label>
+            <input type="date" id="del-to" class="input" style="width:100%;" />
+          </div>
+        </div>
+        <div id="del-preview" style="padding:12px 14px;border-radius:10px;background:var(--fail-bg);border:1px solid #fecaca;color:#991b1b;font-weight:700;font-size:13.5px;margin-bottom:14px;">
+          請選擇開始日期及結束日期以預覽刪除筆數
+        </div>
+        <div class="f-group" style="margin-bottom:16px;">
+          <label>安全確認：請輸入 <strong>DELETE</strong> 以啟用刪除按鈕</label>
+          <input type="text" id="del-confirm-txt" class="input" placeholder="輸入 DELETE" style="width:100%;font-weight:800;letter-spacing:0.08em;" />
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button type="button" id="btn-cancel-del" class="btn btn-outline">取消</button>
+          <button type="button" id="btn-exec-batch-del" class="btn btn-danger" disabled>確認批量刪除</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.SURVEY_API_URL = 'https://script.google.com/macros/s/AKfycbyBnnPNseXE8TBc4oJO3nQRBh9RMlY7saL1ttKEIA64gE0tA-oTRB21pGOpEidimrl9/exec';
+
+    function callAdminApi(action, params, onOk, onErr) {
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        var r = google.script.run
+          .withSuccessHandler(onOk)
+          .withFailureHandler(onErr);
+        if (action === 'getAdminDashboard') r.getAdminDashboard(params.pin);
+        else if (action === 'generateTokens') r.generateTokens(params.pin, params.count, params.batchLabel, params.baseUrlOverride || '');
+        else if (action === 'deleteResponseById') r.deleteResponseById(params.pin, params.responseId);
+        else if (action === 'deleteResponsesByDateRange') r.deleteResponsesByDateRange(params.pin, params.dateField, params.fromDate, params.toDate);
+        return;
+      }
+      var body = Object.assign({ action: action }, params);
+      fetch(window.SURVEY_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(body)
+      })
+        .then(function (resp) {
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          return resp.json();
+        })
+        .then(onOk)
+        .catch(onErr);
+    }
+
+    var STATE = {
+      pin: '',
+      headers: [],
+      rows: [],
+      filtered: [],
+      tokens: [],
+      filteredTokens: [],
+      lastGeneratedBatch: null
+    };
+
+    var SPEED_MAP = { '1': '5G', '2': '4.5G', '3': '4G' };
+    var CONTRACT_MAP = { '1': '淨上台plan', '2': '出新手機plan' };
+    var PLANTYPE_MAP = { '1': '個人plan', '2': '共享計劃(家庭plan)' };
+    var ADMINFEE_MAP = { '1': '豁免($0)', '2': '每月額外收取' };
+    var DATATYPE_MAP = { '1': '本地 + 漫遊數據', '2': '只有本地數據', '3': '多地共用數據' };
+    var YESNO_MAP = { '1': '有', '2': '沒有' };
+    var OVERDATA_MAP = { '1': '限速', '2': '停用', '3': '其他情況' };
+
+    var C1_LABELS = [
+      '感謝客戶使用/支持', '有詢問原有計劃是否適合客戶', '表示該續約優惠是「限時」優惠',
+      '表示該續約優惠是「特選」客戶專有', '有解釋續約優惠為何較原有計劃吸引',
+      '當客戶表示要再考慮時追問原因', '詢問客戶有否查詢其他台報價', '(承上)了解報價後提出更吸引優惠'
+    ];
+
+    function esc(s) {
+      return String(s === null || s === undefined ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function fmtChoice(code, map, other) {
+      var base = map[String(code || '')] || String(code || '');
+      if (!base) return '—';
+      return other ? (base + '（' + other + '）') : base;
+    }
+
+    function switchTab(tab) {
+      var isLinks = tab === 'links';
+      document.getElementById('tab-links').classList.toggle('active', isLinks);
+      document.getElementById('tab-resp').classList.toggle('active', !isLinks);
+      document.getElementById('pane-links').classList.toggle('hidden', !isLinks);
+      document.getElementById('pane-resp').classList.toggle('hidden', isLinks);
+    }
+
+    function loadData(pin) {
+      var btn = document.getElementById('btn-login');
+      var err = document.getElementById('pin-err');
+      btn.disabled = true;
+      btn.textContent = '載入中…';
+      err.textContent = '';
+
+      callAdminApi('getAdminDashboard', { pin: pin }, function (res) {
+        btn.disabled = false;
+        btn.textContent = '登入後台';
+        if (!res || !res.ok) {
+          err.textContent = (res && res.error) ? res.error : '載入失敗';
+          return;
+        }
+        STATE.pin = pin;
+        STATE.headers = res.headers || [];
+        STATE.rows = res.rows || [];
+        STATE.tokens = res.tokens || [];
+
+        document.getElementById('pin-view').classList.add('hidden');
+        document.getElementById('dash-view').classList.remove('hidden');
+        document.getElementById('top-actions').classList.remove('hidden');
+        if (res.spreadsheetUrl) document.getElementById('btn-open-sheet').href = res.spreadsheetUrl;
+
+        document.getElementById('tab-cnt-links').textContent = STATE.tokens.length;
+        document.getElementById('tab-cnt-resp').textContent = STATE.rows.length;
+
+        populateTelcoFilter();
+        populateBatchFilter();
+        applyFilters();
+        applyTokenFilters();
+      }, function (e) {
+        btn.disabled = false;
+        btn.textContent = '登入後台';
+        err.textContent = '連線錯誤：' + String(e);
+      });
+    }
+
+    // =========================================================================
+    // UNIQUE LINKS GENERATION & EXPORT
+    // =========================================================================
+    function populateBatchFilter() {
+      var sel = document.getElementById('tf-batch');
+      var cur = sel.value;
+      var set = {};
+      STATE.tokens.forEach(function (t) { if (t.Batch) set[t.Batch] = true; });
+      var list = Object.keys(set).sort().reverse();
+      sel.innerHTML = '<option value="">全部批次</option>' +
+        list.map(function (b) { return '<option value="' + esc(b) + '">' + esc(b) + '</option>'; }).join('');
+      if (list.indexOf(cur) !== -1) sel.value = cur;
+    }
+
+    function applyTokenFilters() {
+      var fBatch = document.getElementById('tf-batch').value;
+      var fStatus = document.getElementById('tf-status').value;
+      var fQ = document.getElementById('tf-q').value.trim().toLowerCase();
+
+      STATE.filteredTokens = STATE.tokens.filter(function (t) {
+        if (fBatch && t.Batch !== fBatch) return false;
+        if (fStatus && t.Status !== fStatus) return false;
+        if (fQ) {
+          var hay = [t.Token, t.Batch, t.Response_ID, t.Unique_Link].join(' ').toLowerCase();
+          if (hay.indexOf(fQ) === -1) return false;
+        }
+        return true;
+      });
+      renderTokensTable();
+    }
+
+    function renderTokensTable() {
+      var list = STATE.filteredTokens;
+      var cPend = 0, cProg = 0, cDone = 0;
+      list.forEach(function (t) {
+        if (t.Status === 'Completed') cDone++;
+        else if (t.Status === 'In Progress') cProg++;
+        else cPend++;
+      });
+
+      document.getElementById('tkpi-total').textContent = list.length;
+      document.getElementById('tkpi-total-sub').textContent = '全部：' + STATE.tokens.length + ' 條';
+      document.getElementById('tkpi-pending').textContent = cPend;
+      document.getElementById('tkpi-progress').textContent = cProg;
+      document.getElementById('tkpi-done').textContent = cDone;
+      document.getElementById('ltable-count').textContent = list.length + ' 條' + (list.length > 300 ? '（顯示首 300 條，匯出 Excel 包含全部）' : '');
+
+      var tbody = document.getElementById('ltbody');
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--ink-3);padding:32px;">尚未生成專屬連結，請在上方輸入數量並按「生成專屬連結」</td></tr>';
+        return;
+      }
+
+      var showList = list.slice(0, 300);
+      tbody.innerHTML = showList.map(function (t, idx) {
+        var stCls = t.Status === 'Completed' ? 'p-pass' : (t.Status === 'In Progress' ? 'p-warn' : 'p-muted');
+        var stLbl = t.Status === 'Completed' ? '已完成' : (t.Status === 'In Progress' ? '填寫中' : '未開始');
+        return '<tr>' +
+          '<td class="tabular">' + (idx + 1) + '</td>' +
+          '<td class="tabular"><strong>' + esc(t.Token) + '</strong></td>' +
+          '<td>' + esc(t.Batch) + '</td>' +
+          '<td><span class="pill ' + stCls + '">' + stLbl + '</span></td>' +
+          '<td class="link-cell" title="' + esc(t.Unique_Link) + '"><a href="' + esc(t.Unique_Link) + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">' + esc(t.Unique_Link) + '</a></td>' +
+          '<td class="tabular" style="white-space:nowrap;">' + esc(t.Last_Saved_At || '—') + '</td>' +
+          '<td class="tabular" style="white-space:nowrap;">' + esc(t.Submitted_At || '—') + '</td>' +
+          '<td class="tabular">' + esc(t.Response_ID || '—') + '</td>' +
+          '<td><button type="button" class="btn btn-outline btn-sm" onclick="copyLink(\'' + esc(t.Unique_Link) + '\', this)">複製</button></td>' +
+          '</tr>';
+      }).join('');
+    }
+
+    function copyLink(url, btn) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () {
+          var old = btn.textContent; btn.textContent = '已複製 ✓';
+          setTimeout(function () { btn.textContent = old; }, 1400);
+        });
+      } else {
+        prompt('請複製以下連結：', url);
+      }
+    }
+
+    function exportTokensXlsx(tokenList, filePrefix) {
+      if (!tokenList || !tokenList.length) { alert('沒有可匯出的專屬連結。'); return; }
+      var aoa = [['Seq', 'Batch', 'Token', 'Unique_Link', 'Status', 'Created_At', 'Last_Saved_At', 'Submitted_At', 'Response_ID']];
+      tokenList.forEach(function (t, i) {
+        aoa.push([i + 1, t.Batch, t.Token, t.Unique_Link, t.Status, t.Created_At, t.Last_Saved_At, t.Submitted_At, t.Response_ID]);
+      });
+      var ws = XLSX.utils.aoa_to_sheet(aoa);
+      ws['!cols'] = [{ wch: 6 }, { wch: 20 }, { wch: 12 }, { wch: 86 }, { wch: 14 }, { wch: 20 }, { wch: 20 }, { wch: 20 }, { wch: 18 }];
+      var wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Unique_Links');
+      var today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      XLSX.writeFile(wb, (filePrefix || 'Unique_Links') + '_' + today + '.xlsx');
+    }
+
+    document.getElementById('btn-gen-links').onclick = function () {
+      var count = Number(document.getElementById('gen-count').value || 0);
+      var batch = document.getElementById('gen-batch').value.trim();
+      if (!count || count < 1 || count > 1000) {
+        alert('請輸入 1 至 1000 之間的連結數量。');
+        return;
+      }
+      if (!confirm('確定要生成 ' + count + ' 條全新的專屬問卷連結嗎？')) return;
+
+      var btn = document.getElementById('btn-gen-links');
+      btn.disabled = true;
+      btn.textContent = '正在生成 ' + count + ' 條連結…';
+
+      callAdminApi('generateTokens', { pin: STATE.pin, count: count, batchLabel: batch, baseUrlOverride: '' }, function (res) {
+        btn.disabled = false;
+        btn.textContent = '生成專屬連結 ＋';
+        if (!res || !res.ok) {
+          alert('生成失敗：' + ((res && res.error) || '未知錯誤'));
+          return;
+        }
+        STATE.lastGeneratedBatch = { batch: res.batch, list: res.generated || [] };
+        STATE.tokens = (res.generated || []).slice().reverse().concat(STATE.tokens);
+        document.getElementById('tab-cnt-links').textContent = STATE.tokens.length;
+        populateBatchFilter();
+        document.getElementById('tf-batch').value = res.batch;
+        document.getElementById('tf-status').value = '';
+        applyTokenFilters();
+
+        document.getElementById('gen-banner-text').textContent =
+          '已成功生成 ' + res.count + ' 條專屬連結（批次：' + res.batch + '）！';
+        document.getElementById('gen-banner').classList.remove('hidden');
+        document.getElementById('gen-batch').value = '';
+      }, function (e) {
+        btn.disabled = false;
+        btn.textContent = '生成專屬連結 ＋';
+        alert('連線錯誤：' + String(e));
+      });
+    };
+
+    document.getElementById('btn-export-last-batch').onclick = function () {
+      if (!STATE.lastGeneratedBatch) return;
+      exportTokensXlsx(STATE.lastGeneratedBatch.list, 'Unique_Links_' + STATE.lastGeneratedBatch.batch);
+    };
+    document.getElementById('btn-export-links').onclick = function () {
+      var batch = document.getElementById('tf-batch').value;
+      exportTokensXlsx(STATE.filteredTokens, batch ? ('Unique_Links_' + batch) : 'Unique_Links');
+    };
+
+    // =========================================================================
+    // RESPONSES TAB
+    // =========================================================================
+    function populateTelcoFilter() {
+      var sel = document.getElementById('f-telco');
+      var cur = sel.value;
+      var set = {};
+      STATE.rows.forEach(function (r) { var t = String(r.T_MS_3 || '').trim(); if (t) set[t] = true; });
+      var list = Object.keys(set).sort();
+      sel.innerHTML = '<option value="">全部電訊商</option>' +
+        list.map(function (t) { return '<option value="' + esc(t) + '">' + esc(t) + '</option>'; }).join('');
+      sel.value = cur;
+    }
+
+    function applyFilters() {
+      var fType = document.getElementById('f-type').value;
+      var fTelco = document.getElementById('f-telco').value;
+      var fFrom = document.getElementById('f-from').value;
+      var fTo = document.getElementById('f-to').value;
+      var fQ = document.getElementById('f-q').value.trim().toLowerCase();
+
+      STATE.filtered = STATE.rows.filter(function (r) {
+        if (fType && String(r.Type) !== fType) return false;
+        if (fTelco && String(r.T_MS_3 || '').trim() !== fTelco) return false;
+        var dt = String(r.E_DATE || '').slice(0, 10);
+        if (fFrom && dt && dt < fFrom) return false;
+        if (fTo && dt && dt > fTo) return false;
+        if (fQ) {
+          var hay = [r.Response_ID, r.Token, r.T_MS_1, r.T_MS_2, r.T_MS_3, r.T_Staff_1, r.T_Q_22_1].join(' ').toLowerCase();
+          if (hay.indexOf(fQ) === -1) return false;
+        }
+        return true;
+      });
+      renderDashboard();
+    }
+
+    function renderDashboard() {
+      var rows = STATE.filtered;
+      var c1 = 0, c2 = 0, c3 = 0;
+      rows.forEach(function (r) {
+        if (String(r.Type) === '1') c1++;
+        else if (String(r.Type) === '2') c2++;
+        else if (String(r.Type) === '3') c3++;
+      });
+
+      document.getElementById('kpi-total').textContent = rows.length;
+      document.getElementById('kpi-total-sub').textContent = '全部紀錄：' + STATE.rows.length + ' 份';
+      document.getElementById('kpi-t1').textContent = c1;
+      document.getElementById('kpi-t2').textContent = c2;
+      document.getElementById('kpi-t3').textContent = c3;
+      document.getElementById('table-count').textContent = rows.length + ' 份';
+
+      var tbody = document.getElementById('tbody');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;color:var(--ink-3);padding:32px;">暫無符合條件的問卷紀錄</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map(function (r, idx) {
+        var pillCls = String(r.Type) === '3' ? 'p-purple' : (String(r.Type) === '2' ? 'p-warn' : 'p-blue');
+        var typeShort = String(r.Type) === '3' ? '第3期' : (String(r.Type) === '2' ? '第2期' : '第1期');
+        return '<tr>' +
+          '<td class="tabular"><strong>' + esc(r.Response_ID) + '</strong></td>' +
+          '<td class="tabular">' + esc(r.Token || '—') + '</td>' +
+          '<td class="tabular" style="white-space:nowrap;">' + esc(r.Submitted_At) + '</td>' +
+          '<td>' + esc(r.T_MS_1) + '</td>' +
+          '<td class="tabular">' + esc(r.T_MS_2) + '</td>' +
+          '<td><strong>' + esc(r.T_MS_3) + '</strong></td>' +
+          '<td><span class="pill ' + pillCls + '">' + typeShort + '</span></td>' +
+          '<td class="tabular">' + esc(r.E_DATE) + '</td>' +
+          '<td class="tabular">' + esc(r.Q_5 || '-') + ' 個</td>' +
+          '<td class="tabular">' + (String(r.Type) === '3' ? (esc(r.Q_23 || '-') + ' 個') : '—') + '</td>' +
+          '<td style="white-space:nowrap;display:flex;gap:6px;">' +
+            '<button type="button" class="btn btn-outline btn-sm" onclick="openDetail(' + idx + ')">查看</button>' +
+            '<button type="button" class="btn btn-danger-outline btn-sm" onclick="deleteOne(' + idx + ', this)">刪除</button>' +
+          '</td>' +
+          '</tr>';
+      }).join('');
+    }
+
+    function renderPlanDetailHtml(r, idx, isStore, total) {
+      var p = 'I_' + idx;
+      var v = isStore ? {
+        speed: r[p + 'Q_24'], contract: r[p + 'Q_25'], contractOth: r[p + 'Q_7_S'],
+        ptype: r[p + 'Q_26'], ptypeOth: r[p + 'Q_8_S'], fee: r[p + 'Q_27'],
+        admin: r[p + 'Q_28'], adminOth: r[p + 'Q_10_S'], dtype: r[p + 'Q_29'],
+        dLocal: r[p + 'T_Q_30_1'], dOther: r[p + 'T_Q_30_2'], dRegion: r[p + 'T_Q_30_3'],
+        vas: r[p + 'Q_31'], vasOth: r[p + 'Q_13_S'], promo: r[p + 'Q_32'], promoOth: r[p + 'Q_14_S'],
+        handset: r[p + 'Q_33'], handsetOth: r[p + 'Q_15_S'], term: r[p + 'Q_34'],
+        over: r[p + 'Q_35'], overOth: r[p + 'Q_17_S']
+      } : {
+        speed: r[p + 'B1'], contract: r[p + 'B2'], contractOth: r[p + 'B2_2_other'],
+        ptype: r[p + 'B3'], ptypeOth: r[p + 'B3_2_others'], fee: r[p + 'B4'],
+        admin: r[p + 'B5'], adminOth: r[p + 'B5_2_others'], dtype: r[p + 'B6_1'],
+        dLocal: r[p + 'T_B6_2_1'], dOther: r[p + 'T_B6_2_2'], dRegion: r[p + 'T_B6_2_3'],
+        vas: r[p + 'B7'], vasOth: r[p + 'B7_1_others'], promo: r[p + 'B8'], promoOth: r[p + 'B8_1_others'],
+        handset: r[p + 'B9'], handsetOth: r[p + 'B9_1_others'], term: r[p + 'B10'],
+        over: r[p + 'B11'], overOth: r[p + 'B11_3_others']
+      };
+      return '<div class="detail-sec"><h4>' + (isStore ? '門市' : '電話') + '推薦月費計劃 (' + idx + '/' + total + ')</h4><div class="detail-grid">' +
+        kv('速度', fmtChoice(v.speed, SPEED_MAP)) +
+        kv('合約及手機優惠', fmtChoice(v.contract, CONTRACT_MAP, v.contractOth)) +
+        kv('月費計劃種類', fmtChoice(v.ptype, PLANTYPE_MAP, v.ptypeOth ? ('SIM卡: ' + v.ptypeOth) : '')) +
+        kv('基本月費($)', v.fee) +
+        kv('隧道費/行政費($)', fmtChoice(v.admin, ADMINFEE_MAP, v.adminOth ? ('$' + v.adminOth) : '')) +
+        kv('數據類型', fmtChoice(v.dtype, DATATYPE_MAP)) +
+        (v.dLocal ? kv('本地數據量(GB)', v.dLocal) : '') +
+        (v.dOther ? kv(String(v.dtype) === '3' ? '多地共用數據量(GB)' : '漫遊數據量(GB)', v.dOther) : '') +
+        (v.dRegion ? kv('可用地區', v.dRegion) : '') +
+        kv('額外增值服務', fmtChoice(v.vas, YESNO_MAP, v.vasOth)) +
+        kv('其他免費優惠', fmtChoice(v.promo, YESNO_MAP, v.promoOth)) +
+        kv('手機/配件優惠', fmtChoice(v.handset, YESNO_MAP, v.handsetOth)) +
+        kv('合約期', v.term) +
+        kv('超過指定數據量', fmtChoice(v.over, OVERDATA_MAP, v.overOth)) +
+        '</div></div>';
+    }
+
+    function openDetail(idx) {
+      var r = STATE.filtered[idx];
+      if (!r) return;
+      document.getElementById('modal-title').textContent = r.Response_ID + (r.Token ? (' [' + r.Token + ']') : '') + ' · ' + (r.T_MS_1 || '');
+      var html = '<div class="detail-sec"><h4>基本資料及電話職員</h4><div class="detail-grid">' +
+        kv('專屬 Token', r.Token) + kv('提交時間', r.Submitted_At) +
+        kv('神秘顧客姓名', r.T_MS_1) + kv('手機號碼', r.T_MS_2) +
+        kv('評核電訊商', r.T_MS_3) + kv('評核類型', r.Type_Label || r.Type) +
+        kv('電話評核日期', r.E_DATE) + kv('電話職員姓名', r.T_Staff_1) +
+        kv('來電/熱線號碼', r.T_Staff_2) + kv('電話推薦計劃數', r.Q_5) +
+        '</div></div>';
+
+      var telPlans = Number(r.Q_5 || 0);
+      for (var p = 1; p <= telPlans; p++) html += renderPlanDetailHtml(r, p, false, telPlans);
+
+      html += '<div class="detail-sec"><h4>C. 通話過程 (電話)</h4><div class="detail-grid">';
+      C1_LABELS.forEach(function (lbl, i) { html += kv((i + 1) + '. ' + lbl, r['T_C1_' + (i + 1)]); });
+      html += '</div></div>';
+
+      html += '<div class="detail-sec"><h4>D. 整體觀感 (電話)</h4><div class="detail-grid">' +
+        kv('職員用心了解你的需要', r.T_TEL_D_1) + kv('就著需要/興趣推介合適服務', r.T_TEL_D_2) +
+        kv('給予誠懇及親切感覺', r.T_TEL_D_3) + kv('會即時跟現時電訊商續約嗎？', r.T_TEL_OE_1) +
+        kv('為什麼？', r.T_TEL_OE_2) + kv('網絡接收問題地點', r.T_TEL_OE_3) +
+        kv('出色/值得欣賞的地方', r.T_TEL_OE_4) + kv('可以改善的地方', r.T_TEL_OE_5) + '</div></div>';
+
+      if (String(r.Type) === '3') {
+        var stPlans = Number(r.Q_23 || 0);
+        html += '<div class="detail-sec"><h4>STORE. 門市評核資料</h4><div class="detail-grid">' +
+          kv('門市評核日期', r.Q_21) + kv('門市職員姓名', r.T_Q_22_1) + kv('門市推薦計劃數', r.Q_23) + '</div></div>';
+        for (var sp = 1; sp <= stPlans; sp++) html += renderPlanDetailHtml(r, sp, true, stPlans);
+        html += '<div class="detail-sec"><h4>整體觀感 (門市)</h4><div class="detail-grid">' +
+          kv('職員用心了解你的需要', r.T_WEB_D_1) + kv('就著需要/興趣推介合適服務', r.T_WEB_D_2) +
+          kv('給予誠懇及親切感覺', r.T_WEB_D_3) + kv('會即時跟現時電訊商續約嗎？', r.T_WEB_OE_1) +
+          kv('為什麼？', r.T_WEB_OE_2) + '</div></div>';
+        html += '<div class="detail-sec"><h4>整體觀感 (電話/門市/網頁或手機App 三個渠道)</h4><div class="detail-grid">' +
+          kv('下次續約會採用哪種渠道？', r.T_WEB_OE_3) + kv('為什麼？', r.T_WEB_OE_4) +
+          kv('現時有決定續約或轉台嗎？', r.T_WEB_OE_5) + kv('為什麼？', r.T_WEB_OE_6) + '</div></div>';
+      }
+
+      document.getElementById('modal-body').innerHTML = html;
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    function kv(k, v) {
+      return '<div class="detail-item"><div class="detail-k">' + esc(k) + '</div><div class="detail-v">' + esc(v || '—') + '</div></div>';
+    }
+
+    function deleteOne(idx, btn) {
+      var r = STATE.filtered[idx];
+      if (!r || !r.Response_ID) return;
+      var msg = '確定要永久刪除以下問卷紀錄嗎？（此操作無法還原）\n\n' +
+        '編號：' + r.Response_ID + '\n' +
+        '神秘顧客：' + (r.T_MS_1 || '-') + '\n' +
+        '電訊商：' + (r.T_MS_3 || '-') + '\n' +
+        '提交時間：' + (r.Submitted_At || '-');
+      if (!confirm(msg)) return;
+
+      btn.disabled = true;
+      btn.textContent = '刪除中…';
+      callAdminApi('deleteResponseById', { pin: STATE.pin, responseId: r.Response_ID }, function (res) {
+        if (!res || !res.ok) {
+          btn.disabled = false;
+          btn.textContent = '刪除';
+          alert('刪除失敗：' + ((res && res.error) || '未知錯誤'));
+          return;
+        }
+        STATE.rows = STATE.rows.filter(function (x) { return x.Response_ID !== r.Response_ID; });
+        document.getElementById('tab-cnt-resp').textContent = STATE.rows.length;
+        populateTelcoFilter();
+        applyFilters();
+      }, function (e) {
+        btn.disabled = false;
+        btn.textContent = '刪除';
+        alert('連線錯誤：' + String(e));
+      });
+    }
+
+    function updateBatchDelPreview() {
+      var field = document.getElementById('del-field').value;
+      var fromD = document.getElementById('del-from').value;
+      var toD = document.getElementById('del-to').value;
+      var txt = document.getElementById('del-confirm-txt').value.trim().toUpperCase();
+      var prev = document.getElementById('del-preview');
+      var execBtn = document.getElementById('btn-exec-batch-del');
+
+      if (!fromD || !toD) {
+        prev.textContent = '請選擇開始日期及結束日期以預覽刪除筆數';
+        execBtn.disabled = true;
+        return;
+      }
+      if (fromD > toD) {
+        prev.textContent = '開始日期不能遲於結束日期';
+        execBtn.disabled = true;
+        return;
+      }
+      var matchCnt = STATE.rows.filter(function (r) {
+        var d = String(r[field] || '').trim().slice(0, 10);
+        return d && d >= fromD && d <= toD;
+      }).length;
+
+      var fieldLabel = field === 'E_DATE' ? '電話評核日期' : '提交日期';
+      prev.textContent = '符合條件（' + fieldLabel + ' ' + fromD + ' 至 ' + toD + '）：共 ' + matchCnt + ' 筆問卷紀錄將被永久刪除';
+      execBtn.disabled = !(matchCnt > 0 && txt === 'DELETE');
+    }
+
+    document.getElementById('btn-batch-del').onclick = function () {
+      document.getElementById('del-from').value = document.getElementById('f-from').value || '';
+      document.getElementById('del-to').value = document.getElementById('f-to').value || '';
+      document.getElementById('del-confirm-txt').value = '';
+      updateBatchDelPreview();
+      document.getElementById('del-modal').classList.remove('hidden');
+    };
+    document.getElementById('btn-close-del').onclick = function () { document.getElementById('del-modal').classList.add('hidden'); };
+    document.getElementById('btn-cancel-del').onclick = function () { document.getElementById('del-modal').classList.add('hidden'); };
+    document.getElementById('del-modal').onclick = function (e) { if (e.target.id === 'del-modal') document.getElementById('del-modal').classList.add('hidden'); };
+    ['del-field', 'del-from', 'del-to', 'del-confirm-txt'].forEach(function (id) {
+      document.getElementById(id).addEventListener('input', updateBatchDelPreview);
+      document.getElementById(id).addEventListener('change', updateBatchDelPreview);
+    });
+
+    document.getElementById('btn-exec-batch-del').onclick = function () {
+      var field = document.getElementById('del-field').value;
+      var fromD = document.getElementById('del-from').value;
+      var toD = document.getElementById('del-to').value;
+      var btn = document.getElementById('btn-exec-batch-del');
+      btn.disabled = true;
+      btn.textContent = '正在批量刪除…';
+
+      callAdminApi('deleteResponsesByDateRange', { pin: STATE.pin, dateField: field, fromDate: fromD, toDate: toD }, function (res) {
+        btn.textContent = '確認批量刪除';
+        if (!res || !res.ok) {
+          btn.disabled = false;
+          alert('批量刪除失敗：' + ((res && res.error) || '未知錯誤'));
+          return;
+        }
+        document.getElementById('del-modal').classList.add('hidden');
+        alert('已成功刪除 ' + res.deletedCount + ' 筆問卷紀錄。');
+        loadData(STATE.pin);
+      }, function (e) {
+        btn.disabled = false;
+        btn.textContent = '確認批量刪除';
+        alert('連線錯誤：' + String(e));
+      });
+    };
+
+    function exportResponsesExcel() {
+      if (!STATE.filtered.length) { alert('目前沒有可匯出的問卷資料。'); return; }
+      var headers = STATE.headers;
+      var aoa = [headers];
+      STATE.filtered.forEach(function (r) { aoa.push(headers.map(function (h) { return r[h] !== undefined ? r[h] : ''; })); });
+      var ws = XLSX.utils.aoa_to_sheet(aoa);
+      var wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Responses');
+      var today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      XLSX.writeFile(wb, 'Survey_Responses_' + today + '.xlsx');
+    }
+
+    document.getElementById('tab-links').onclick = function () { switchTab('links'); };
+    document.getElementById('tab-resp').onclick = function () { switchTab('resp'); };
+    document.getElementById('btn-login').onclick = function () {
+      var pin = document.getElementById('pin-input').value.trim();
+      if (!pin) { document.getElementById('pin-err').textContent = '請輸入密碼'; return; }
+      loadData(pin);
+    };
+    document.getElementById('pin-input').onkeydown = function (e) { if (e.key === 'Enter') document.getElementById('btn-login').click(); };
+    document.getElementById('btn-refresh').onclick = function () { loadData(STATE.pin); };
+    document.getElementById('btn-export-resp').onclick = exportResponsesExcel;
+    document.getElementById('btn-close-modal').onclick = function () { document.getElementById('detail-modal').classList.add('hidden'); };
+    document.getElementById('detail-modal').onclick = function (e) { if (e.target.id === 'detail-modal') document.getElementById('detail-modal').classList.add('hidden'); };
+
+    ['tf-batch', 'tf-status', 'tf-q'].forEach(function (id) {
+      document.getElementById(id).addEventListener('input', applyTokenFilters);
+      document.getElementById(id).addEventListener('change', applyTokenFilters);
+    });
+    document.getElementById('btn-clear-tfilter').onclick = function () {
+      ['tf-batch', 'tf-status', 'tf-q'].forEach(function (id) { document.getElementById(id).value = ''; });
+      applyTokenFilters();
+    };
+
+    ['f-type', 'f-telco', 'f-from', 'f-to', 'f-q'].forEach(function (id) {
+      document.getElementById(id).addEventListener('input', applyFilters);
+      document.getElementById(id).addEventListener('change', applyFilters);
+    });
+    document.getElementById('btn-clear-filter').onclick = function () {
+      ['f-type', 'f-telco', 'f-from', 'f-to', 'f-q'].forEach(function (id) { document.getElementById(id).value = ''; });
+      applyFilters();
+    };
+  </script>
+</body>
+</html>
