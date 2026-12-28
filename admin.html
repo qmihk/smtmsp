@@ -843,6 +843,20 @@
       sel.value = cur;
     }
 
+    function normalizeYmd(val) {
+      var s = String(val || '').trim();
+      if (!s) return '';
+      var mIso = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+      if (mIso) return mIso[1] + '-' + ('0' + mIso[2]).slice(-2) + '-' + ('0' + mIso[3]).slice(-2);
+      var mDmy = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+      if (mDmy) {
+        var a = Number(mDmy[1]), b = Number(mDmy[2]), y = mDmy[3];
+        var mo = b > 12 ? a : b, dy = b > 12 ? b : a;
+        return y + '-' + ('0' + mo).slice(-2) + '-' + ('0' + dy).slice(-2);
+      }
+      return '';
+    }
+
     function applyFilters() {
       var fType = document.getElementById('f-type').value;
       var fTelco = document.getElementById('f-telco').value;
@@ -853,7 +867,7 @@
       STATE.filtered = STATE.rows.filter(function (r) {
         if (fType && String(r.Type) !== fType) return false;
         if (fTelco && String(r.T_MS_3 || '').trim() !== fTelco) return false;
-        var dt = String(r.E_DATE || '').slice(0, 10);
+        var dt = normalizeYmd(r.E_DATE);
         if (fFrom && dt && dt < fFrom) return false;
         if (fTo && dt && dt > fTo) return false;
         if (fQ) {
@@ -1042,7 +1056,7 @@
         return;
       }
       var matchCnt = STATE.rows.filter(function (r) {
-        var d = String(r[field] || '').trim().slice(0, 10);
+        var d = normalizeYmd(r[field]);
         return d && d >= fromD && d <= toD;
       }).length;
 
