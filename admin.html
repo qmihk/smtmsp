@@ -304,6 +304,7 @@
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" id="btn-clear-tfilter" class="btn btn-outline btn-sm">重設篩選</button>
+            <button type="button" id="btn-batch-del-tokens" class="btn btn-danger-outline">按批次刪除連結</button>
             <button type="button" id="btn-export-links" class="btn btn-xlsx">下載篩選連結 Excel (.xlsx)</button>
           </div>
         </div>
@@ -474,6 +475,37 @@
     </div>
   </div>
 
+  <!-- Batch Delete Tokens Modal -->
+  <div id="del-tok-modal" class="modal-bg hidden" role="dialog" aria-modal="true">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="modal-head">
+        <strong style="font-size:16px;color:var(--fail);">按批次刪除專屬連結 (Tokens)</strong>
+        <button type="button" id="btn-close-del-tok" class="btn btn-outline btn-sm">關閉 ✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="f-group" style="margin-bottom:12px;">
+          <label>選擇要刪除的批次 (Batch) *</label>
+          <select id="del-tok-batch" class="select" style="width:100%;"></select>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--ink-2);margin-bottom:14px;cursor:pointer;">
+          <input type="checkbox" id="del-tok-only-uncomp" checked style="width:16px;height:16px;" />
+          <span>只刪除「未開始 / 填寫中」連結（保留「已完成」紀錄）</span>
+        </label>
+        <div id="del-tok-preview" style="padding:12px 14px;border-radius:10px;background:var(--fail-bg);border:1px solid #fecaca;color:#991b1b;font-weight:700;font-size:13.5px;margin-bottom:14px;">
+          請選擇批次以預覽刪除數量
+        </div>
+        <div class="f-group" style="margin-bottom:16px;">
+          <label>安全確認：請輸入 <strong>DELETE</strong> 以啟用刪除按鈕</label>
+          <input type="text" id="del-tok-confirm-txt" class="input" placeholder="輸入 DELETE" style="width:100%;font-weight:800;letter-spacing:0.08em;" />
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button type="button" id="btn-cancel-del-tok" class="btn btn-outline">取消</button>
+          <button type="button" id="btn-exec-del-tok" class="btn btn-danger" disabled>確認刪除批次連結</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     window.SURVEY_API_URL = 'https://script.google.com/macros/s/AKfycbyBnnPNseXE8TBc4oJO3nQRBh9RMlY7saL1ttKEIA64gE0tA-oTRB21pGOpEidimrl9/exec';
 
@@ -486,6 +518,7 @@
         else if (action === 'generateTokens') r.generateTokens(params.pin, params.count, params.batchLabel, params.baseUrlOverride || '');
         else if (action === 'deleteResponseById') r.deleteResponseById(params.pin, params.responseId);
         else if (action === 'deleteResponsesByDateRange') r.deleteResponsesByDateRange(params.pin, params.dateField, params.fromDate, params.toDate);
+        else if (action === 'deleteTokensByBatch') r.deleteTokensByBatch(params.pin, params.batchName, params.onlyUncompleted);
         return;
       }
       var body = Object.assign({ action: action }, params);
@@ -725,6 +758,75 @@
     document.getElementById('btn-export-links').onclick = function () {
       var batch = document.getElementById('tf-batch').value;
       exportTokensXlsx(STATE.filteredTokens, batch ? ('Unique_Links_' + batch) : 'Unique_Links');
+    };
+
+    function updateBatchDelTokPreview() {
+      var batch = document.getElementById('del-tok-batch').value;
+      var onlyUncomp = document.getElementById('del-tok-only-uncomp').checked;
+      var txt = document.getElementById('del-tok-confirm-txt').value.trim().toUpperCase();
+      var prev = document.getElementById('del-tok-preview');
+      var execBtn = document.getElementById('btn-exec-del-tok');
+
+      if (!batch) {
+        prev.textContent = '請選擇要刪除的批次 (Batch)';
+        execBtn.disabled = true;
+        return;
+      }
+      var matchCnt = STATE.tokens.filter(function (t) {
+        if (t.Batch !== batch) return false;
+        if (onlyUncomp && t.Status === 'Completed') return false;
+        return true;
+      }).length;
+
+      prev.textContent = '批次「' + batch + '」：共 ' + matchCnt + ' 條專屬連結將被永久刪除（刪除後連結將立即失效）';
+      execBtn.disabled = !(matchCnt > 0 && txt === 'DELETE');
+    }
+
+    document.getElementById('btn-batch-del-tokens').onclick = function () {
+      var set = {};
+      STATE.tokens.forEach(function (t) { if (t.Batch) set[t.Batch] = true; });
+      var batches = Object.keys(set).sort().reverse();
+      var sel = document.getElementById('del-tok-batch');
+      sel.innerHTML = '<option value="">-- 請選擇批次 --</option>' +
+        batches.map(function (b) { return '<option value="' + esc(b) + '">' + esc(b) + '</option>'; }).join('');
+      var curBatch = document.getElementById('tf-batch').value;
+      if (curBatch && batches.indexOf(curBatch) !== -1) sel.value = curBatch;
+      document.getElementById('del-tok-only-uncomp').checked = true;
+      document.getElementById('del-tok-confirm-txt').value = '';
+      updateBatchDelTokPreview();
+      document.getElementById('del-tok-modal').classList.remove('hidden');
+    };
+    document.getElementById('btn-close-del-tok').onclick = function () { document.getElementById('del-tok-modal').classList.add('hidden'); };
+    document.getElementById('btn-cancel-del-tok').onclick = function () { document.getElementById('del-tok-modal').classList.add('hidden'); };
+    document.getElementById('del-tok-modal').onclick = function (e) { if (e.target.id === 'del-tok-modal') document.getElementById('del-tok-modal').classList.add('hidden'); };
+    ['del-tok-batch', 'del-tok-only-uncomp', 'del-tok-confirm-txt'].forEach(function (id) {
+      document.getElementById(id).addEventListener('input', updateBatchDelTokPreview);
+      document.getElementById(id).addEventListener('change', updateBatchDelTokPreview);
+    });
+
+    document.getElementById('btn-exec-del-tok').onclick = function () {
+      var batch = document.getElementById('del-tok-batch').value;
+      var onlyUncomp = document.getElementById('del-tok-only-uncomp').checked;
+      var btn = document.getElementById('btn-exec-del-tok');
+      btn.disabled = true;
+      btn.textContent = '正在刪除…';
+
+      callAdminApi('deleteTokensByBatch', { pin: STATE.pin, batchName: batch, onlyUncompleted: onlyUncomp }, function (res) {
+        btn.textContent = '確認刪除批次連結';
+        if (!res || !res.ok) {
+          btn.disabled = false;
+          alert('刪除失敗：' + ((res && res.error) || '未知錯誤'));
+          return;
+        }
+        document.getElementById('del-tok-modal').classList.add('hidden');
+        document.getElementById('gen-banner').classList.add('hidden');
+        alert('已成功從批次「' + res.batch + '」刪除 ' + res.deletedCount + ' 條專屬連結。');
+        loadData(STATE.pin);
+      }, function (e) {
+        btn.disabled = false;
+        btn.textContent = '確認刪除批次連結';
+        alert('連線錯誤：' + String(e));
+      });
     };
 
     // =========================================================================
