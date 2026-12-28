@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>電訊服務神秘顧客問卷</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --ink-2: #475569;
+      --ink-3: #64748b;
+      --accent: #0284c7;
+      --accent-bg: #f0f9ff;
+      --pass: #16a34a;
+      --pass-bg: #f0fdf4;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --fail: #dc2626;
+      --fail-bg: #fef2f2;
+      --purple: #7c3aed;
+      --purple-bg: #f5f3ff;
+      --hint-blue: #0369a1;
+      --hint-red: #dc2626;
+      --font: "PingFang HK", "Microsoft JhengHei", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100%;
+      background: var(--bg); color: var(--ink);
+      font-family: var(--font); font-size: 15px; line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .hidden { display: none !important; }
+    .invisible { visibility: hidden !important; pointer-events: none; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* ---- Sticky Mobile Header ---- */
+    .app-header {
+      position: sticky; top: 0; z-index: 40;
+      background: #0f172a; color: #f8fafc;
+      padding: max(10px, env(safe-area-inset-top)) 12px 10px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.22);
+    }
+    .header-row { max-width: 640px; margin: 0 auto; display: flex; align-items: center; gap: 10px; }
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.08);
+      color: #ffffff; display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0; position: relative;
+    }
+    .dot-badge {
+      position: absolute; top: -4px; right: -4px;
+      min-width: 18px; height: 18px; padding: 0 4px;
+      border-radius: 999px; background: #ef4444; color: #fff;
+      font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+    }
+    .header-mid { flex: 1; min-width: 0; }
+    .header-title { font-size: 16px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-sub { font-size: 11.5px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .progress-track {
+      max-width: 640px; margin: 8px auto 0;
+      height: 4px; border-radius: 999px; background: rgba(255,255,255,0.16); overflow: hidden;
+    }
+    .progress-fill { height: 100%; width: 10%; background: #38bdf8; border-radius: 999px; transition: width 0.25s ease; }
+    .progress-fill.t-pass { background: #22c55e; }
+    .progress-fill.t-purple { background: #a78bfa; }
+
+    /* ---- Main Stage ---- */
+    .stage { max-width: 640px; margin: 0 auto; padding: 16px 14px calc(104px + env(safe-area-inset-bottom)); }
+    .step-kicker {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 800; color: var(--accent);
+      background: var(--accent-bg); padding: 4px 10px; border-radius: 999px; margin-bottom: 8px;
+    }
+    .step-kicker.t-pass { background: var(--pass-bg); color: var(--pass); }
+    .step-kicker.t-purple { background: var(--purple-bg); color: var(--purple); }
+    .step-title { margin: 0 0 6px; font-size: 20px; font-weight: 800; line-height: 1.32; letter-spacing: -0.01em; }
+    .step-desc { margin: 0 0 14px; font-size: 13.5px; color: var(--ink-2); }
+
+    /* ---- Cards & Inputs ---- */
+    .q-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 15px; margin-bottom: 13px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .q-card-head {
+      font-size: 15px; font-weight: 800; color: var(--ink);
+      margin: 0 0 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+      line-height: 1.4;
+    }
+    .q-sub-hint { font-size: 12.5px; color: var(--ink-2); margin: -4px 0 10px; line-height: 1.45; }
+    .h-blue { color: var(--hint-blue); }
+    .h-red { color: var(--hint-red); font-weight: 700; }
+    .req-star { color: var(--fail); margin-left: 2px; }
+
+    .field-group { margin-bottom: 14px; }
+    .field-group:last-child { margin-bottom: 0; }
+    .field-label { display: block; font-size: 13.5px; font-weight: 700; color: var(--ink); margin-bottom: 4px; line-height: 1.4; }
+    .field-hint { font-size: 12px; line-height: 1.45; margin-bottom: 6px; }
+
+    .m-input, .m-textarea {
+      width: 100%; min-height: 46px; padding: 10px 13px;
+      border: 1.5px solid var(--border-strong); border-radius: 12px;
+      background: #ffffff; color: var(--ink); font-family: inherit; font-size: 15px;
+    }
+    .m-textarea { min-height: 82px; resize: vertical; line-height: 1.5; }
+    .m-input:focus, .m-textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(2,132,199,0.14); }
+    input[type="date"].m-input { -webkit-appearance: none; appearance: none; }
+
+    /* ---- Conditional Specify Box ---- */
+    .specify-box {
+      margin-top: 10px; padding: 11px 12px;
+      background: #f8fafc; border: 1.5px dashed var(--accent); border-radius: 12px;
+    }
+    .specify-label { display: block; font-size: 12.5px; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+
+    /* ---- Quick-fill Chips ---- */
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 7px; }
+    .chip {
+      padding: 5px 11px; border-radius: 999px;
+      border: 1px solid var(--border-strong); background: var(--subtle);
+      color: var(--ink-2); font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .chip.active { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+    /* ---- Choice Buttons ---- */
+    .choice-list { display: flex; flex-direction: column; gap: 8px; }
+    .choice-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .choice-btn {
+      width: 100%; text-align: left; min-height: 48px; padding: 11px 13px;
+      border-radius: 12px; border: 1.5px solid var(--border-strong);
+      background: #ffffff; color: var(--ink); font-family: inherit; font-size: 14.5px; font-weight: 600;
+      display: flex; align-items: center; gap: 10px; cursor: pointer;
+    }
+    .choice-grid-3 .choice-btn { justify-content: center; text-align: center; padding: 10px 6px; }
+    .choice-radio {
+      width: 21px; height: 21px; border-radius: 999px; border: 2px solid var(--border-strong);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 900; flex-shrink: 0; color: #fff;
+    }
+    .choice-btn.selected { border-color: var(--accent); background: var(--accent-bg); color: #0c4a6e; }
+    .choice-btn.selected .choice-radio { border-color: var(--accent); background: var(--accent); }
+
+    /* ---- Number Segmented Selector (1-5) ---- */
+    .num-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .num-btn {
+      height: 48px; border-radius: 12px; border: 1.5px solid var(--border-strong);
+      background: #ffffff; color: var(--ink); font-family: inherit; font-size: 17px; font-weight: 800; cursor: pointer;
+    }
+    .num-btn.selected { background: #0f172a; border-color: #0f172a; color: #ffffff; }
+
+    /* ---- Plan Tabs ---- */
+    .plan-tabs { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 2px; }
+    .plan-tab {
+      padding: 7px 13px; border-radius: 999px; border: 1.5px solid var(--border-strong);
+      background: #ffffff; color: var(--ink-2); font-family: inherit; font-size: 13px; font-weight: 800;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .plan-tab.active { background: #0f172a; border-color: #0f172a; color: #ffffff; }
+    .plan-tab.filled:not(.active) { background: var(--pass-bg); border-color: var(--pass); color: var(--pass); }
+
+    /* ---- Y/N Matrix Cards ---- */
+    .yn-card {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: 14px; padding: 13px 14px; margin-bottom: 10px;
+    }
+    .yn-card.ans-Y { border-left: 5px solid var(--pass); }
+    .yn-card.ans-N { border-left: 5px solid var(--fail); }
+    .yn-text { font-size: 14.5px; font-weight: 700; color: var(--ink); margin-bottom: 10px; line-height: 1.45; }
+    .yn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .yn-btn {
+      height: 44px; border-radius: 11px; border: 1.5px solid var(--border-strong);
+      background: var(--subtle); color: var(--ink-2); font-family: inherit; font-size: 15px; font-weight: 800;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .yn-btn.sel-Y { background: var(--pass-bg); border-color: var(--pass); color: #15803d; }
+    .yn-btn.sel-N { background: var(--fail-bg); border-color: var(--fail); color: #b91c1c; }
+
+    /* ---- Summary & Callout ---- */
+    .summary-banner {
+      background: #0f172a; color: #f8fafc; border-radius: 15px;
+      padding: 14px 16px; margin-bottom: 14px; font-size: 13.5px;
+    }
+    .summary-row { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; }
+    .summary-lbl { color: #94a3b8; font-size: 12.5px; flex-shrink: 0; }
+    .summary-val { font-weight: 700; text-align: right; }
+
+    .callout {
+      border-radius: 14px; padding: 14px 15px; margin-bottom: 14px;
+      border: 1.5px solid #93c5fd; background: #eff6ff; color: #1e3a8a;
+      font-size: 14px; font-weight: 700; line-height: 1.55;
+    }
+    .callout.warn { border-color: #fcd34d; background: var(--warn-bg); color: #78350f; }
+
+    .pill { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
+    .p-pass { background: var(--pass-bg); color: var(--pass); }
+    .p-warn { background: var(--warn-bg); color: var(--warn); }
+
+    /* ---- Bottom Sticky Bar ---- */
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 35;
+      background: rgba(255,255,255,0.96); backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 11px 14px calc(11px + env(safe-area-inset-bottom));
+    }
+    .bottom-inner { max-width: 640px; margin: 0 auto; display: flex; align-items: center; gap: 10px; }
+    .btn {
+      min-height: 48px; padding: 0 18px; border-radius: 12px; border: 1.5px solid transparent;
+      font-family: inherit; font-size: 15px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      cursor: pointer; text-decoration: none;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: #0f172a; color: #ffffff; flex: 1; }
+    .btn-pass { background: var(--pass); color: #ffffff; flex: 1; }
+    .btn-wa { background: #25d366; color: #ffffff; width: 100%; }
+    .btn-outline { background: #ffffff; color: var(--ink); border-color: var(--border-strong); }
+    .btn-sm { min-height: 36px; padding: 0 12px; font-size: 13px; border-radius: 9px; }
+
+    .sheet-backdrop {
+      position: fixed; inset: 0; z-index: 80; background: rgba(15,23,42,0.55);
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .sheet-panel {
+      width: 100%; max-width: 640px; max-height: 85dvh;
+      background: var(--surface); border-radius: 20px 20px 0 0;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+    .sheet-body { padding: 16px 18px 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .record-row {
+      padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px;
+      background: var(--subtle); display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .toast-host { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); width: calc(100% - 28px); max-width: 520px; z-index: 95; pointer-events: none; }
+    .toast { background: rgba(15,23,42,0.95); color: #fff; padding: 11px 14px; border-radius: 12px; font-size: 13.5px; font-weight: 700; text-align: center; box-shadow: 0 8px 20px rgba(15,23,42,0.22); }
+    .toast.t-warn { background: #b45309; }
+    .toast.t-pass { background: #15803d; }
+
+    .jump-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 13px; border: 1px solid var(--border); border-radius: 11px;
+      background: var(--subtle); margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-row">
+      <button type="button" id="btn-top-back" class="icon-btn invisible" aria-label="返回">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <div class="header-mid">
+        <div id="header-title" class="header-title">電訊服務神秘顧客問卷</div>
+        <div id="header-sub" class="header-sub"></div>
+      </div>
+      <button type="button" id="btn-open-menu" class="icon-btn" aria-label="紀錄及選單">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        <span id="menu-count-dot" class="dot-badge hidden">0</span>
+      </button>
+    </div>
+    <div class="progress-track"><div id="progress-fill" class="progress-fill" style="width:10%;"></div></div>
+  </header>
+
+  <main id="stage" class="stage"></main>
+
+  <footer id="bottom-bar" class="bottom-bar">
+    <div id="bottom-inner" class="bottom-inner"></div>
+  </footer>
+
+  <div id="toast-host" class="toast-host" aria-live="polite"></div>
+  <div id="sheet-backdrop" class="sheet-backdrop hidden" role="dialog" aria-modal="true"></div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION & TOKEN INJECTION
+    // =========================================================================
+    window.SURVEY_API_URL = 'https://script.google.com/macros/s/AKfycbyBnnPNseXE8TBc4oJO3nQRBh9RMlY7saL1ttKEIA64gE0tA-oTRB21pGOpEidimrl9/exec';
+    window.INITIAL_TOKEN = '__INITIAL_TOKEN__';
+    const WHATSAPP_NUMBER = '85255072207';
+    const DRAFT_PREFIX = 'smt_msp_cx0010g_draft_';
+    const QUEUE_KEY = 'smt_msp_cx0010g_queue_v1';
+    const HISTORY_KEY = 'smt_msp_cx0010g_history_v1';
+
+    // =========================================================================
+    // CX0010G DEFINITIONS
+    // =========================================================================
+    const EVAL_TYPES = [
+      { code: '1', label: '電話(第1期任務)', desc: '只需填寫電話評核部分' },
+      { code: '2', label: '電話(第2期任務)', desc: '只需填寫電話評核部分' },
+      { code: '3', label: '電話 + 門市 + 網頁/手機APP(第3期任務)', desc: '需填寫電話評核、門市評核及三渠道整體觀感' }
+    ];
+
+    const TELCO_CHIPS = ['csl', '1O1O', '3HK', 'CMHK', 'HKBN', 'Club Sim', '自由鳥 Birdie'];
+
+    function getPlanKeys(isStore, i) {
+      const p = 'I_' + i;
+      if (isStore) {
+        return {
+          speed: p + 'Q_24',
+          contract: p + 'Q_25', contractOth: p + 'Q_7_S',
+          ptype: p + 'Q_26', ptypeOth: p + 'Q_8_S',
+          fee: p + 'Q_27',
+          admin: p + 'Q_28', adminOth: p + 'Q_10_S',
+          dtype: p + 'Q_29',
+          dLocal: p + 'T_Q_30_1', dOther: p + 'T_Q_30_2', dRegion: p + 'T_Q_30_3',
+          vas: p + 'Q_31', vasOth: p + 'Q_13_S',
+          promo: p + 'Q_32', promoOth: p + 'Q_14_S',
+          handset: p + 'Q_33', handsetOth: p + 'Q_15_S',
+          term: p + 'Q_34',
+          over: p + 'Q_35', overOth: p + 'Q_17_S'
+        };
+      }
+      return {
+        speed: p + 'B1',
+        contract: p + 'B2', contractOth: p + 'B2_2_other',
+        ptype: p + 'B3', ptypeOth: p + 'B3_2_others',
+        fee: p + 'B4',
+        admin: p + 'B5', adminOth: p + 'B5_2_others',
+        dtype: p + 'B6_1',
+        dLocal: p + 'T_B6_2_1', dOther: p + 'T_B6_2_2', dRegion: p + 'T_B6_2_3',
+        vas: p + 'B7', vasOth: p + 'B7_1_others',
+        promo: p + 'B8', promoOth: p + 'B8_1_others',
+        handset: p + 'B9', handsetOth: p + 'B9_1_others',
+        term: p + 'B10',
+        over: p + 'B11', overOth: p + 'B11_3_others'
+      };
+    }
+
+    const C1_ITEMS = [
+      { key: 'T_C1_1', text: '感謝客戶使用/支持' },
+      { key: 'T_C1_2', text: '有詢問原有計劃(速度/數據量/種類)是否適合客戶' },
+      { key: 'T_C1_3', text: '表示該續約優惠是「限時」優惠 (或包含類似意思)' },
+      { key: 'T_C1_4', text: '表示該續約優惠是「特選」客戶專有 (或包含類似意思)' },
+      { key: 'T_C1_5', text: '有解釋續約優惠為何較原有計劃吸引' },
+      { key: 'T_C1_6', text: '當客戶表示要再考慮時追問原因' },
+      { key: 'T_C1_7', text: '詢問客戶有否查詢其他台的報價，並了解屬哪個/些台' },
+      { key: 'T_C1_8', text: '(承上)在了解客戶有查詢其他台的報價後，提出更吸引的續約優惠' }
+    ];
+
+    const TEL_D_ITEMS = [
+      { key: 'T_TEL_D_1', text: '職員用心了解你的需要' },
+      { key: 'T_TEL_D_2', text: '職員有就著你的需要/興趣向你推介合適的服務' },
+      { key: 'T_TEL_D_3', text: '職員給予你誠懇及親切的感覺' }
+    ];
+
+    const TEL_OE_ITEMS = [
+      { key: 'T_TEL_OE_1', label: '根據剛才的價錢及優惠，你會即時跟現時電訊商續約嗎？', chips: ['會', '不會', '考慮中'], required: true, textarea: false },
+      { key: 'T_TEL_OE_2', label: '為什麼？', required: true, textarea: true },
+      { key: 'T_TEL_OE_3', label: '如你的續約決定是因為目前供應商的網絡表現較差，請<span class="h-red">註明哪些地點</span>有接收問題：', required: false, textarea: true, placeholder: '如不適用可留空' },
+      { key: 'T_TEL_OE_4', label: '整個過程中職員有什麼出色／處理得好／值得欣賞的地方呢？', required: true, textarea: true },
+      { key: 'T_TEL_OE_5', label: '整個過程中職員有什麼可以改善的地方呢？', required: true, textarea: true }
+    ];
+
+    const WEB_D_ITEMS = [
+      { key: 'T_WEB_D_1', text: '職員用心了解你的需要' },
+      { key: 'T_WEB_D_2', text: '職員有就著你的需要/興趣向你推介合適的服務' },
+      { key: 'T_WEB_D_3', text: '職員給予你誠懇及親切的感覺' }
+    ];
+
+    const STORE_OE_ITEMS = [
+      { key: 'T_WEB_OE_1', label: '根據剛才的價錢及優惠，你會即時跟現時電訊商續約嗎？', chips: ['會', '不會', '考慮中'], required: true, textarea: false },
+      { key: 'T_WEB_OE_2', label: '為什麼？', required: true, textarea: true }
+    ];
+
+    const CHANNEL_OE_ITEMS = [
+      { key: 'T_WEB_OE_3', label: '根據不同渠道的體驗，您在下次續約時會採用哪種渠道？', chips: ['電話', '門市', '網頁 / 手機APP'], required: true, textarea: false },
+      { key: 'T_WEB_OE_4', label: '為什麼？', required: true, textarea: true },
+      { key: 'T_WEB_OE_5', label: '你現時有決定續約或轉台嗎?', chips: ['續約', '轉台', '未決定'], required: true, textarea: false },
+      { key: 'T_WEB_OE_6', label: '為什麼？', required: true, textarea: true }
+    ];
+
+    // =========================================================================
+    // STATE & STORAGE
+    // =========================================================================
+    function todayStr() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function loadJson(k, fb) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (e) { return fb; } }
+    function saveJson(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    function defaultDraft() { return { screen: 'intro', updatedAt: 0, answers: { E_DATE: todayStr(), Q_21: todayStr() } }; }
+
+    const state = {
+      token: '',
+      tokenError: '',
+      tokenCompleted: null,
+      loading: true,
+      syncStatus: '',
+      draft: defaultDraft(),
+      queue: loadJson(QUEUE_KEY, []),
+      history: loadJson(HISTORY_KEY, []),
+      submitting: false,
+      lastResult: null
+    };
+
+    function getDraftKey() { return DRAFT_PREFIX + (state.token || 'GUEST'); }
+
+    function saveDraft(immediateCloud) {
+      state.draft.updatedAt = Date.now();
+      saveJson(getDraftKey(), state.draft);
+      if (state.token && state.draft.screen !== 'done' && state.draft.screen !== 'token-gate' && state.draft.screen !== 'already-done') {
+        if (immediateCloud) syncDraftToCloud();
+        else scheduleCloudSave();
+      }
+    }
+
+    function updateSyncLabel(txt) {
+      state.syncStatus = txt || '';
+      const sub = document.getElementById('header-sub');
+      if (sub && state.token && state.draft.screen !== 'token-gate' && state.draft.screen !== 'already-done' && state.draft.screen !== 'done') {
+        sub.textContent = txt ? (`編號 ${state.token} · ${txt}`) : (`編號 ${state.token}`);
+      }
+    }
+
+    let _cloudTimer = null;
+    function scheduleCloudSave() {
+      clearTimeout(_cloudTimer);
+      updateSyncLabel('本機已暫存…');
+      _cloudTimer = setTimeout(() => { syncDraftToCloud(); }, 2200);
+    }
+
+    async function syncDraftToCloud() {
+      clearTimeout(_cloudTimer);
+      if (!state.token || state.submitting) return;
+      updateSyncLabel('雲端儲存中…');
+      try {
+        const res = await callBackend('saveDraftProgress', {
+          token: state.token,
+          screen: state.draft.screen,
+          answers: state.draft.answers
+        });
+        if (res && res.ok) {
+          const hhmm = String(res.savedAt || '').slice(11, 16) || new Date().toTimeString().slice(0, 5);
+          updateSyncLabel('☁️ 已儲存 ' + hhmm);
+        } else if (res && res.alreadyCompleted) {
+          state.tokenCompleted = { responseId: '', submittedAt: '' };
+          state.draft.screen = 'already-done';
+          render();
+        } else {
+          updateSyncLabel('本機已暫存（離線）');
+        }
+      } catch (e) {
+        updateSyncLabel('本機已暫存（離線）');
+      }
+    }
+
+    function callBackend(action, payload) {
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        return new Promise((resolve, reject) => {
+          const runner = google.script.run
+            .withSuccessHandler(res => resolve(res))
+            .withFailureHandler(err => reject(new Error(err && err.message ? err.message : String(err))));
+          if (action === 'loadTokenSession') runner.loadTokenSession(payload.token);
+          else if (action === 'saveDraftProgress') runner.saveDraftProgress(payload.token, payload.screen, payload.answers);
+          else runner.submitResponse(payload.record || payload);
+        });
+      }
+      const apiUrl = String(window.SURVEY_API_URL || '').trim();
+      if (!apiUrl || apiUrl === 'REPLACE_WITH_YOUR_APPS_SCRIPT_EXEC_URL') {
+        return Promise.resolve({ ok: false, error: '尚未設定 SURVEY_API_URL' });
+      }
+      return fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(Object.assign({ action: action }, payload))
+      }).then(res => {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      });
+    }
+
+    function parseServerTimeMs(str) {
+      if (!str) return 0;
+      const ms = Date.parse(String(str).replace(' ', 'T') + '+08:00');
+      return isFinite(ms) ? ms : 0;
+    }
+
+    async function initTokenSession(rawToken) {
+      const tk = String(rawToken || '').trim().toUpperCase();
+      state.tokenError = '';
+      state.tokenCompleted = null;
+
+      if (!tk) {
+        state.loading = false;
+        state.token = '';
+        state.draft = defaultDraft();
+        state.draft.screen = 'token-gate';
+        render();
+        return;
+      }
+
+      state.loading = true;
+      state.token = tk;
+      render();
+
+      try {
+        const res = await callBackend('loadTokenSession', { token: tk });
+        if (!res || !res.ok) {
+          state.loading = false;
+          state.token = '';
+          state.tokenError = (res && res.error) ? res.error : '無效的問卷連結，請聯絡項目負責同事。';
+          state.draft = defaultDraft();
+          state.draft.screen = 'token-gate';
+          render();
+          return;
+        }
+
+        if (res.status === 'Completed') {
+          state.loading = false;
+          state.tokenCompleted = { responseId: res.responseId, submittedAt: res.submittedAt };
+          state.draft = defaultDraft();
+          state.draft.screen = 'already-done';
+          render();
+          return;
+        }
+
+        // Merge cloud draft & localStorage draft (pick whichever is newer!)
+        const localDraft = loadJson(getDraftKey(), null);
+        const cloudMs = parseServerTimeMs(res.lastSavedAt);
+        const localMs = (localDraft && localDraft.updatedAt) ? Number(localDraft.updatedAt) : 0;
+        const hasCloud = !!(res.draftAnswers && Object.keys(res.draftAnswers).length > 0);
+        const hasLocal = !!(localDraft && localDraft.answers && Object.keys(localDraft.answers).length > 0);
+
+        let resumed = false;
+        if (hasCloud && (!hasLocal || cloudMs >= localMs)) {
+          state.draft = {
+            screen: res.draftScreen || 'intro',
+            updatedAt: cloudMs || Date.now(),
+            answers: Object.assign({ E_DATE: todayStr(), Q_21: todayStr() }, res.draftAnswers)
+          };
+          saveJson(getDraftKey(), state.draft);
+          resumed = true;
+        } else if (hasLocal) {
+          state.draft = {
+            screen: (localDraft.screen && localDraft.screen !== 'done' && localDraft.screen !== 'token-gate' && localDraft.screen !== 'already-done') ? localDraft.screen : 'intro',
+            updatedAt: localMs,
+            answers: Object.assign({ E_DATE: todayStr(), Q_21: todayStr() }, localDraft.answers)
+          };
+          resumed = true;
+          // Push newer local draft to cloud
+          syncDraftToCloud();
+        } else {
+          state.draft = defaultDraft();
+        }
+
+        state.loading = false;
+        render();
+        if (resumed) toast('已自動還原上次填寫進度 ✓', 'pass');
+      } catch (err) {
+        // Offline fallback: if we have a local draft for this token, let MS continue offline!
+        const localDraft = loadJson(getDraftKey(), null);
+        state.loading = false;
+        if (localDraft && localDraft.answers) {
+          state.draft = localDraft;
+          if (state.draft.screen === 'token-gate' || state.draft.screen === 'done') state.draft.screen = 'intro';
+          render();
+          toast('目前離線，已載入本機暫存進度', 'warn');
+        } else {
+          state.token = '';
+          state.tokenError = '網絡連線失敗，請檢查網絡後重試。';
+          state.draft = defaultDraft();
+          state.draft.screen = 'token-gate';
+          render();
+        }
+      }
+    }
+    function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function toast(msg, type) {
+      const host = document.getElementById('toast-host');
+      host.innerHTML = `<div class="toast ${type ? ('t-' + type) : ''}">${esc(msg)}</div>`;
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => { host.innerHTML = ''; }, 3000);
+    }
+    function updateMenuBadge() {
+      const dot = document.getElementById('menu-count-dot');
+      if (state.queue.length > 0) { dot.textContent = state.queue.length; dot.classList.remove('hidden'); }
+      else dot.classList.add('hidden');
+    }
+
+    // =========================================================================
+    // STEP FLOW
+    // =========================================================================
+    function getScreenFlow() {
+      const a = state.draft.answers;
+      const steps = ['intro', 'tel-info'];
+      const telN = Math.max(1, Math.min(5, Number(a.Q_5 || 1)));
+      for (let i = 1; i <= telN; i++) steps.push('tel-plan:' + i);
+      steps.push('tel-process', 'tel-impression');
+
+      if (String(a.Type) === '3') {
+        steps.push('store-info');
+        const stN = Math.max(1, Math.min(5, Number(a.Q_23 || 1)));
+        for (let j = 1; j <= stN; j++) steps.push('store-plan:' + j);
+        steps.push('store-impression');
+      }
+      steps.push('review');
+      return steps;
+    }
+
+    function goScreen(scr) { state.draft.screen = scr; saveDraft(true); render(); window.scrollTo(0, 0); }
+    function goPrev() { const f = getScreenFlow(); const i = f.indexOf(state.draft.screen); if (i > 0) goScreen(f[i - 1]); }
+    function goNext() { const f = getScreenFlow(); const i = f.indexOf(state.draft.screen); if (i >= 0 && i < f.length - 1) goScreen(f[i + 1]); }
+
+    // =========================================================================
+    // VALIDATION & PLAN HELPERS
+    // =========================================================================
+    function getRequiredKeysForPlan(isStore, i) {
+      const a = state.draft.answers;
+      const k = getPlanKeys(isStore, i);
+      const req = [k.speed, k.contract, k.ptype, k.fee, k.admin, k.dtype, k.vas, k.promo, k.handset, k.term, k.over];
+      if (String(a[k.contract]) === '2') req.push(k.contractOth);
+      if (String(a[k.ptype]) === '2') req.push(k.ptypeOth);
+      if (String(a[k.admin]) === '2') req.push(k.adminOth);
+      if (String(a[k.dtype]) === '1') req.push(k.dLocal, k.dOther, k.dRegion);
+      else if (String(a[k.dtype]) === '2') req.push(k.dLocal);
+      else if (String(a[k.dtype]) === '3') req.push(k.dOther, k.dRegion);
+      if (String(a[k.vas]) === '1') req.push(k.vasOth);
+      if (String(a[k.promo]) === '1') req.push(k.promoOth);
+      if (String(a[k.handset]) === '1') req.push(k.handsetOth);
+      if (a[k.over]) req.push(k.overOth);
+      return req;
+    }
+
+    function isPlanFilled(isStore, i) {
+      const a = state.draft.answers;
+      return getRequiredKeysForPlan(isStore, i).every(key => String(a[key] || '').trim() !== '');
+    }
+
+    function validateKeys(keys) {
+      const a = state.draft.answers;
+      for (const k of keys) {
+        if (String(a[k] || '').trim() === '') {
+          const el = document.querySelector(`[data-fg="${CSS.escape(k)}"]`) || document.querySelector(`[data-yn="${CSS.escape(k)}"]`);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          toast('請先填寫所有必填項目（標示 *）', 'warn');
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function renderTextField(key, cfg) {
+      const val = state.draft.answers[key] || '';
+      const chipsHtml = (cfg.chips && cfg.chips.length) ? `<div class="chip-row">${cfg.chips.map(ch =>
+        `<button type="button" class="chip ${val === ch ? 'active' : ''}" data-chip-key="${esc(key)}" data-chip-val="${esc(ch)}">${esc(ch)}</button>`
+      ).join('')}</div>` : '';
+      const inputHtml = cfg.textarea
+        ? `<textarea class="m-textarea" data-key="${esc(key)}" placeholder="${esc(cfg.placeholder || '')}">${esc(val)}</textarea>`
+        : `<input type="${cfg.inputType || 'text'}" class="m-input" data-key="${esc(key)}" value="${esc(val)}" placeholder="${esc(cfg.placeholder || '')}" />`;
+      return `<div class="field-group" data-fg="${esc(key)}">
+        <label class="field-label">${cfg.label}${cfg.required ? '<span class="req-star">*</span>' : ''}</label>
+        ${cfg.hint ? `<div class="field-hint">${cfg.hint}</div>` : ''}
+        ${chipsHtml}
+        ${inputHtml}
+      </div>`;
+    }
+
+    function bindInputs(container) {
+      container.querySelectorAll('[data-key]').forEach(el => {
+        el.oninput = e => { state.draft.answers[el.dataset.key] = e.target.value; saveDraft(); };
+      });
+      container.querySelectorAll('[data-chip-key]').forEach(btn => {
+        btn.onclick = () => {
+          const k = btn.dataset.chipKey, v = btn.dataset.chipVal;
+          state.draft.answers[k] = v;
+          saveDraft();
+          const inp = container.querySelector(`[data-key="${CSS.escape(k)}"]`);
+          if (inp) inp.value = v;
+          container.querySelectorAll(`[data-chip-key="${CSS.escape(k)}"]`).forEach(c => c.classList.toggle('active', c.dataset.chipVal === v));
+        };
+      });
+      container.querySelectorAll('[data-choice-key]').forEach(btn => {
+        btn.onclick = () => {
+          const k = btn.dataset.choiceKey, v = btn.dataset.choiceVal;
+          state.draft.answers[k] = v;
+          saveDraft();
+          render();
+        };
+      });
+    }
+
+    // =========================================================================
+    // PAYLOAD CLEANUP & SUBMISSION (Native google.script.run + HTTP fallback)
+    // =========================================================================
+    function cleanPlanData(a, isStore, i) {
+      const k = getPlanKeys(isStore, i);
+      if (String(a[k.contract]) !== '2') delete a[k.contractOth];
+      if (String(a[k.ptype]) !== '2') delete a[k.ptypeOth];
+      if (String(a[k.admin]) !== '2') delete a[k.adminOth];
+      if (String(a[k.dtype]) === '2') { delete a[k.dOther]; delete a[k.dRegion]; }
+      else if (String(a[k.dtype]) === '3') { delete a[k.dLocal]; }
+      if (String(a[k.vas]) !== '1') delete a[k.vasOth];
+      if (String(a[k.promo]) !== '1') delete a[k.promoOth];
+      if (String(a[k.handset]) !== '1') delete a[k.handsetOth];
+    }
+
+    function clearWholePlan(a, isStore, i) {
+      Object.values(getPlanKeys(isStore, i)).forEach(key => delete a[key]);
+    }
+
+    function buildCleanPayload() {
+      const a = Object.assign({}, state.draft.answers);
+      const telN = Number(a.Q_5 || 0);
+      for (let i = 1; i <= 5; i++) {
+        if (i <= telN) cleanPlanData(a, false, i);
+        else clearWholePlan(a, false, i);
+      }
+      if (String(a.Type) !== '3') {
+        delete a.Q_21; delete a.T_Q_22_1; delete a.Q_23;
+        for (let s = 1; s <= 5; s++) clearWholePlan(a, true, s);
+        WEB_D_ITEMS.forEach(x => delete a[x.key]);
+        STORE_OE_ITEMS.forEach(x => delete a[x.key]);
+        CHANNEL_OE_ITEMS.forEach(x => delete a[x.key]);
+      } else {
+        const stN = Number(a.Q_23 || 0);
+        for (let s = 1; s <= 5; s++) {
+          if (s <= stN) cleanPlanData(a, true, s);
+          else clearWholePlan(a, true, s);
+        }
+      }
+      const ymd = todayStr().replace(/-/g, '');
+      const rand = String(Math.floor(100 + Math.random() * 900));
+      return { responseId: 'MSP-' + ymd + '-' + rand, token: state.token || '', createdAt: new Date().toISOString(), answers: a };
+    }
+
+    async function postRecordToApi(record) {
+      return await callBackend('submitResponse', { record: record });
+    }
+
+    async function submitSurvey() {
+      if (state.submitting) return;
+      clearTimeout(_cloudTimer);
+      state.submitting = true;
+      render();
+      const record = buildCleanPayload();
+      try {
+        const res = await postRecordToApi(record);
+        if (res && res.ok) {
+          state.history.unshift({
+            responseId: res.responseId || record.responseId,
+            token: state.token,
+            submittedAt: res.submittedAt || new Date().toLocaleString('zh-HK'),
+            name: record.answers.T_MS_1, telco: record.answers.T_MS_3, type: record.answers.Type
+          });
+          if (state.history.length > 30) state.history.length = 30;
+          saveJson(HISTORY_KEY, state.history);
+          try { localStorage.removeItem(getDraftKey()); } catch (e) {}
+          state.lastResult = { offline: false, responseId: res.responseId || record.responseId, token: state.token, answers: record.answers };
+          state.draft = defaultDraft();
+          state.draft.screen = 'done';
+          toast('問卷已成功提交 ✓', 'pass');
+        } else if (res && res.alreadyCompleted) {
+          state.tokenCompleted = { responseId: res.responseId, submittedAt: res.submittedAt };
+          state.draft.screen = 'already-done';
+          toast(res.error || '此連結已完成提交', 'warn');
+        } else {
+          throw new Error((res && res.error) || '提交失敗');
+        }
+      } catch (err) {
+        state.queue.unshift(record);
+        saveJson(QUEUE_KEY, state.queue);
+        updateMenuBadge();
+        state.lastResult = { offline: true, responseId: record.responseId, token: state.token, answers: record.answers };
+        state.draft = defaultDraft();
+        state.draft.screen = 'done';
+        toast('已暫存於待上傳佇列，請稍後補傳', 'warn');
+      } finally {
+        state.submitting = false;
+        render();
+        window.scrollTo(0, 0);
+      }
+    }
+
+    async function flushQueue() {
+      if (!state.queue.length) return;
+      toast('正在補傳待上傳問卷…');
+      const remaining = [];
+      let okCnt = 0;
+      for (const rec of state.queue) {
+        try {
+          const res = await postRecordToApi(rec);
+          if (res && res.ok) {
+            okCnt++;
+            state.history.unshift({
+              responseId: res.responseId || rec.responseId,
+              submittedAt: res.submittedAt || new Date().toLocaleString('zh-HK'),
+              name: rec.answers.T_MS_1, telco: rec.answers.T_MS_3, type: rec.answers.Type
+            });
+          } else remaining.push(rec);
+        } catch (e) { remaining.push(rec); }
+      }
+      state.queue = remaining;
+      saveJson(QUEUE_KEY, state.queue);
+      saveJson(HISTORY_KEY, state.history);
+      updateMenuBadge();
+      if (okCnt > 0) toast(`成功補傳 ${okCnt} 份問卷 ✓`, 'pass');
+      else toast('補傳未成功，請檢查網絡', 'warn');
+      openMenuSheet();
+    }
+
+    // =========================================================================
+    // DRAWER MENU
+    // =========================================================================
+    function openSheet(title, bodyHtml) {
+      const bd = document.getElementById('sheet-backdrop');
+      bd.innerHTML = `<div class="sheet-panel">
+        <div class="sheet-head"><strong style="font-size:16px;">${esc(title)}</strong><button type="button" id="btn-sheet-close" class="btn btn-outline btn-sm">關閉 ✕</button></div>
+        <div class="sheet-body">${bodyHtml}</div>
+      </div>`;
+      bd.classList.remove('hidden');
+      bd.querySelector('#btn-sheet-close').onclick = () => bd.classList.add('hidden');
+      bd.onclick = e => { if (e.target === bd) bd.classList.add('hidden'); };
+    }
+
+    function openMenuSheet() {
+      const qHtml = state.queue.length
+        ? `<div class="callout warn" style="margin-bottom:4px;">尚有 ${state.queue.length} 份問卷待上傳<div style="margin-top:8px;"><button type="button" id="btn-flush-q" class="btn btn-primary btn-sm" style="width:100%;">立即補傳全部 (${state.queue.length})</button></div></div>` +
+          state.queue.map(q => `<div class="record-row"><div><strong class="tabular">${esc(q.responseId)}</strong><div style="font-size:12px;color:var(--ink-2);">${esc(q.answers.T_MS_1)} · ${esc(q.answers.T_MS_3)}</div></div><span class="pill p-warn">待上傳</span></div>`).join('')
+        : '<div style="font-size:13px;color:var(--ink-3);">沒有待上傳問卷</div>';
+
+      const hHtml = state.history.length
+        ? state.history.map(h => `<div class="record-row"><div><strong class="tabular">${esc(h.responseId)}</strong><div style="font-size:12px;color:var(--ink-2);">${esc(h.name)} · ${esc(h.telco)} · 第${esc(h.type)}期</div><div style="font-size:11.5px;color:var(--ink-3);">${esc(h.submittedAt)}</div></div><span class="pill p-pass">已提交</span></div>`).join('')
+        : '<div style="font-size:13px;color:var(--ink-3);">本機暫無已提交紀錄</div>';
+
+      openSheet('問卷紀錄及工具', `
+        <div style="font-size:12.5px;font-weight:800;color:var(--ink-2);">待上傳佇列</div>${qHtml}
+        <div style="font-size:12.5px;font-weight:800;color:var(--ink-2);margin-top:8px;">最近已提交紀錄</div>${hHtml}
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+          <button type="button" id="btn-reset-draft" class="btn btn-outline btn-sm" style="width:100%;color:var(--fail);border-color:#fecaca;">清除目前草稿並重新開始</button>
+        </div>`);
+
+      const btnFlush = document.getElementById('btn-flush-q');
+      if (btnFlush) btnFlush.onclick = flushQueue;
+      const btnReset = document.getElementById('btn-reset-draft');
+      if (btnReset) btnReset.onclick = () => {
+        if (confirm('確定要清除目前填寫中的草稿並重新開始嗎？')) {
+          state.draft = defaultDraft();
+          saveDraft();
+          document.getElementById('sheet-backdrop').classList.add('hidden');
+          render();
+          toast('已清除草稿');
+        }
+      };
+    }
+    document.getElementById('btn-open-menu').onclick = openMenuSheet;
+
+    // =========================================================================
+    // PLAN CARD RENDERER (CX0010G Structured 12-part Plan)
+    // =========================================================================
+    function renderPlanScreenHtml(isStore, pIdx, totalPlans) {
+      const a = state.draft.answers;
+      const k = getPlanKeys(isStore, pIdx);
+      const chan = isStore ? '門市' : '電話';
+
+      const radioBtn = (key, val, labelHtml) => {
+        const sel = String(a[key] || '') === String(val);
+        return `<button type="button" class="choice-btn ${sel ? 'selected' : ''}" data-choice-key="${key}" data-choice-val="${val}">
+          <span class="choice-radio">${sel ? '✓' : ''}</span>
+          <span>${labelHtml}</span>
+        </button>`;
+      };
+
+      const dtype = String(a[k.dtype] || '');
+      const dtypeWord = dtype === '3' ? '多地共用' : '漫遊';
+      const overVal = String(a[k.over] || '');
+      const overLabelMap = {
+        '1': '請註明限幾多速度（例如：5 Mbps、128 Kbps 等）',
+        '2': '請註明需加幾錢購買額外數據（例如：$10/2GB 等）',
+        '3': '請註明其他情況'
+      };
+
+      const tabsHtml = totalPlans > 1 ? `<div class="plan-tabs">
+        ${Array.from({ length: totalPlans }, (_, idx) => {
+          const n = idx + 1;
+          const filled = isPlanFilled(isStore, n);
+          return `<button type="button" class="plan-tab ${n === pIdx ? 'active' : (filled ? 'filled' : '')}" data-jump-plan="${n}">計劃 ${n}${filled ? ' ✓' : ''}</button>`;
+        }).join('')}
+      </div>` : '';
+
+      return `
+        <span class="step-kicker ${isStore ? 't-purple' : ''}">${isStore ? 'STORE. 門市月費計劃' : 'B. 電話月費計劃'} · 第 ${pIdx} / ${totalPlans} 個</span>
+        <h1 class="step-title">職員推薦的月費計劃 (第${pIdx}個)</h1>
+        ${tabsHtml}
+        ${pIdx > 1 ? `<div style="margin-bottom:12px;"><button type="button" id="btn-copy-prev" class="btn btn-outline btn-sm">複製「第${pIdx - 1}個」計劃資料再修改</button></div>` : ''}
+
+        <!-- 1. 速度 -->
+        <div class="q-card" data-fg="${k.speed}">
+          <div class="q-card-head">速度 <span class="req-star">*</span></div>
+          <div class="choice-grid-3">
+            ${radioBtn(k.speed, '1', '5G')}
+            ${radioBtn(k.speed, '2', '4.5G')}
+            ${radioBtn(k.speed, '3', '4G')}
+          </div>
+        </div>
+
+        <!-- 2. 針對合約及手機優惠 -->
+        <div class="q-card" data-fg="${k.contract}">
+          <div class="q-card-head">針對合約及手機優惠係屬於： <span class="req-star">*</span></div>
+          <div class="choice-list">
+            ${radioBtn(k.contract, '1', '淨上台plan')}
+            ${radioBtn(k.contract, '2', '出新手機plan, 請註明手機牌子及型號')}
+          </div>
+          ${String(a[k.contract]) === '2' ? `<div class="specify-box" data-fg="${k.contractOth}">
+            <label class="specify-label">請註明手機牌子及型號 <span class="req-star">*</span></label>
+            <input type="text" class="m-input" data-key="${k.contractOth}" value="${esc(a[k.contractOth] || '')}" placeholder="例如：iPhone 16 Pro 256GB" />
+          </div>` : ''}
+        </div>
+
+        <!-- 3. 月費計劃種類 -->
+        <div class="q-card" data-fg="${k.ptype}">
+          <div class="q-card-head">月費計劃種類： <span class="req-star">*</span></div>
+          <div class="choice-list">
+            ${radioBtn(k.ptype, '1', '一般通話及數據計劃(個人plan)')}
+            ${radioBtn(k.ptype, '2', '通話分鐘及數據共享計劃(家庭plan), 請註明SIM卡數量 (主SIM+副SIM的總數)')}
+          </div>
+          ${String(a[k.ptype]) === '2' ? `<div class="specify-box" data-fg="${k.ptypeOth}">
+            <label class="specify-label">請註明SIM卡數量 (主SIM+副SIM的總數) <span class="req-star">*</span></label>
+            <input type="text" class="m-input" data-key="${k.ptypeOth}" value="${esc(a[k.ptypeOth] || '')}" placeholder="例如：3張" />
+          </div>` : ''}
+        </div>
+
+        <!-- 4. 基本月費($) -->
+        <div class="q-card">
+          ${renderTextField(k.fee, {
+            label: '基本月費($)：',
+            hint: '(*請<span class="h-red">不要包括</span><u>隧道/行政費</u>、<u>增值服務費用</u>)',
+            placeholder: '例如：198',
+            required: true
+          })}
+        </div>
+
+        <!-- 5. 隧道費、行政費($) -->
+        <div class="q-card" data-fg="${k.admin}">
+          <div class="q-card-head">隧道費、行政費($)： <span class="req-star">*</span></div>
+          <div class="choice-list">
+            ${radioBtn(k.admin, '1', '豁免隧道費/行政費($0)')}
+            ${radioBtn(k.admin, '2', '每月額外收取隧道費/行政費: $')}
+          </div>
+          ${String(a[k.admin]) === '2' ? `<div class="specify-box" data-fg="${k.adminOth}">
+            <label class="specify-label">每月額外收取金額 ($) <span class="req-star">*</span></label>
+            <div class="chip-row">
+              ${['18', '28'].map(c => `<button type="button" class="chip ${a[k.adminOth] === c ? 'active' : ''}" data-chip-key="${k.adminOth}" data-chip-val="${c}">$${c}</button>`).join('')}
+            </div>
+            <input type="text" class="m-input" data-key="${k.adminOth}" value="${esc(a[k.adminOth] || '')}" placeholder="例如：18" />
+          </div>` : ''}
+        </div>
+
+        <!-- 6. 每月基本數據量(GB) 類型 + 動態詳情 -->
+        <div class="q-card" data-fg="${k.dtype}">
+          <div class="q-card-head">每月基本數據量(GB)： <span class="req-star">*</span></div>
+          <div class="choice-list">
+            ${radioBtn(k.dtype, '1', '該計劃包含本地數據及漫遊數據')}
+            ${radioBtn(k.dtype, '2', '該計劃只有本地數據, 並<span class="h-red">沒有</span>漫遊數據')}
+            ${radioBtn(k.dtype, '3', '該計劃是本地及其他地區<span class="h-red">共用</span>數據')}
+          </div>
+
+          ${dtype ? `<div class="specify-box" style="margin-top:12px;">
+            ${(dtype === '1' || dtype === '2') ? renderTextField(k.dLocal, {
+              label: '填寫<span class="h-red">本地</span>數據量(GB)：',
+              hint: '<span class="h-blue">*如有額外加送數據，請分開填寫，例如：50GB 送多10GB</span>',
+              placeholder: '例如：50GB 或 50GB 送多10GB',
+              required: true
+            }) : ''}
+            ${(dtype === '1' || dtype === '3') ? renderTextField(k.dOther, {
+              label: `填寫<span class="h-red">${dtypeWord}</span>數據量(GB)：`,
+              hint: '<span class="h-blue">*如有額外加送數據，請分開填寫，例如：50GB 送多10GB</span>',
+              placeholder: dtype === '3' ? '例如：50GB 中港澳共用' : '例如：2GB',
+              required: true
+            }) : ''}
+            ${(dtype === '1' || dtype === '3') ? renderTextField(k.dRegion, {
+              label: `填寫<span class="h-red">${dtypeWord}</span>數據<span class="h-blue">可用的地區</span>：`,
+              placeholder: '例如：內地及澳門 / 亞太區',
+              required: true
+            }) : ''}
+          </div>` : ''}
+        </div>
+
+        <!-- 7. 額外增值服務 -->
+        <div class="q-card" data-fg="${k.vas}">
+          <div class="q-card-head">月費計劃內有否包含額外增值服務： <span class="req-star">*</span></div>
+          <div class="q-sub-hint">（*<span class="h-red">需收取額外月費的服務</span>，例如：寬頻、restart、hmvod、Netflix、Moov、Joox、KKBox、Now E 英超、VPN、阻截滋擾來電、內地副號服務等）</div>
+          <div class="choice-list">
+            ${radioBtn(k.vas, '1', '有, 請逐一列出增值服務及額外月費')}
+            ${radioBtn(k.vas, '2', '沒有')}
+          </div>
+          ${String(a[k.vas]) === '1' ? `<div class="specify-box" data-fg="${k.vasOth}">
+            <label class="specify-label">請逐一列出增值服務及額外月費 <span class="req-star">*</span></label>
+            <textarea class="m-textarea" data-key="${k.vasOth}" placeholder="例如：Moov $28, 內地副號服務 $18, Netflix $88 等">${esc(a[k.vasOth] || '')}</textarea>
+          </div>` : ''}
+        </div>
+
+        <!-- 8. 其他優惠 -->
+        <div class="q-card" data-fg="${k.promo}">
+          <div class="q-card-head">職員有否提及其他優惠： <span class="req-star">*</span></div>
+          <div class="q-sub-hint">(*<span class="h-red">免費送的服務/優惠</span>，<span class="h-blue">但不包括手機/手機配件優惠，</span>例如：送積分(<u>需註明積分數量</u>)、送viu/Now 會員、合約期內送多張漫遊數據通行證(<u>需註明數量及可用地區</u>)等)</div>
+          <div class="choice-list">
+            ${radioBtn(k.promo, '1', '有, 請逐一列出優惠項目')}
+            ${radioBtn(k.promo, '2', '沒有')}
+          </div>
+          ${String(a[k.promo]) === '1' ? `<div class="specify-box" data-fg="${k.promoOth}">
+            <label class="specify-label">請逐一列出優惠項目 <span class="req-star">*</span></label>
+            <textarea class="m-textarea" data-key="${k.promoOth}" placeholder="例如：送20000易賞錢積分、合約期內送12張亞太區漫遊數據通行證 等">${esc(a[k.promoOth] || '')}</textarea>
+          </div>` : ''}
+        </div>
+
+        <!-- 9. 手機/手機配件優惠 -->
+        <div class="q-card" data-fg="${k.handset}">
+          <div class="q-card-head">月費計劃有否包含手機/手機配件優惠： <span class="req-star">*</span></div>
+          <div class="q-sub-hint">(例如：手機/配件現金劵 (<u>需註明現金劵價值</u>)、手機折扣等)</div>
+          <div class="choice-list">
+            ${radioBtn(k.handset, '1', '有, 請逐一列出手機折扣優惠項目')}
+            ${radioBtn(k.handset, '2', '沒有')}
+          </div>
+          ${String(a[k.handset]) === '1' ? `<div class="specify-box" data-fg="${k.handsetOth}">
+            <label class="specify-label">請逐一列出手機折扣優惠項目 <span class="req-star">*</span></label>
+            <textarea class="m-textarea" data-key="${k.handsetOth}" placeholder="例如：$10000手機現金劵、$5000手機配件現金劵 等">${esc(a[k.handsetOth] || '')}</textarea>
+          </div>` : ''}
+        </div>
+
+        <!-- 10. 合約期 -->
+        <div class="q-card">
+          ${renderTextField(k.term, {
+            label: '合約期：',
+            hint: '(需簽約幾多個月)',
+            chips: ['12個月', '24個月', '30個月', '36個月'],
+            placeholder: '例如：24個月',
+            required: true
+          })}
+        </div>
+
+        <!-- 11. 超過指定數據量 -->
+        <div class="q-card" data-fg="${k.over}">
+          <div class="q-card-head">如果<span class="h-red">用過了計劃指定的數據量</span>(GB 數)會點： <span class="req-star">*</span></div>
+          <div class="q-sub-hint">(<span class="h-blue">限速/停用/註明其他情況</span>：如限速，需註明限幾多速度，例如 5 Mbps、128 Kbps 等；如停用，需註明需加幾錢購買額外數據，例如：$10/2GB 等)</div>
+          <div class="choice-list">
+            ${radioBtn(k.over, '1', '限速（需註明限幾多速度）')}
+            ${radioBtn(k.over, '2', '停用（需註明加幾錢購買額外數據）')}
+            ${radioBtn(k.over, '3', '其他情況，請註明')}
+          </div>
+          ${overVal ? `<div class="specify-box" data-fg="${k.overOth}">
+            <label class="specify-label">${overLabelMap[overVal]} <span class="req-star">*</span></label>
+            <input type="text" class="m-input" data-key="${k.overOth}" value="${esc(a[k.overOth] || '')}" placeholder="${overVal === '1' ? '例如：5 Mbps / 128 Kbps' : (overVal === '2' ? '例如：$10/2GB' : '請輸入詳情')}" />
+          </div>` : ''}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // MAIN RENDERER
+    // =========================================================================
+    function render() {
+      updateMenuBadge();
+      const stage = document.getElementById('stage');
+      const bIn = document.getElementById('bottom-inner');
+      const back = document.getElementById('btn-top-back');
+      const hTitle = document.getElementById('header-title');
+      const hSub = document.getElementById('header-sub');
+      const pFill = document.getElementById('progress-fill');
+
+      const a = state.draft.answers;
+      const scr = state.draft.screen;
+      const flow = getScreenFlow();
+      const stepIdx = flow.indexOf(scr);
+      const pct = scr === 'done' ? 100 : Math.max(8, Math.round(((stepIdx + 1) / Math.max(1, flow.length)) * 100));
+
+      pFill.style.width = pct + '%';
+      pFill.className = 'progress-fill' + (scr === 'done' || scr === 'review' || scr === 'already-done' ? ' t-pass' : (scr.startsWith('store') ? ' t-purple' : ''));
+      back.onclick = goPrev;
+      document.getElementById('bottom-bar').classList.remove('hidden');
+
+      // 0A. LOADING TOKEN SESSION
+      if (state.loading) {
+        back.classList.add('invisible');
+        document.getElementById('bottom-bar').classList.add('hidden');
+        hTitle.textContent = '電訊服務神秘顧客問卷';
+        hSub.textContent = '正在驗證專屬連結…';
+        pFill.style.width = '15%';
+        stage.innerHTML = `<div class="q-card" style="text-align:center;padding:38px 18px;">
+          <div style="font-size:32px;margin-bottom:10px;">⏳</div>
+          <div style="font-size:16px;font-weight:800;margin-bottom:6px;">正在載入專屬問卷…</div>
+          <div style="font-size:13px;color:var(--ink-3);">如你曾填寫一半，系統會自動為你還原進度</div>
+        </div>`;
+        return;
+      }
+
+      // 0B. TOKEN GATE (Missing or Invalid Token)
+      if (scr === 'token-gate') {
+        back.classList.add('invisible');
+        document.getElementById('bottom-bar').classList.add('hidden');
+        hTitle.textContent = '電訊服務神秘顧客問卷';
+        hSub.textContent = state.token ? ('編號 ' + state.token + (state.syncStatus ? (' · ' + state.syncStatus) : '')) : '';
+        pFill.style.width = '0%';
+        stage.innerHTML = `<div class="q-card" style="padding:24px 18px;margin-top:16px;">
+          <h2 style="margin:0 0 8px;font-size:19px;font-weight:800;">請使用專屬問卷連結</h2>
+          <p style="margin:0 0 14px;font-size:14px;color:var(--ink-2);">請透過項目負責同事派發的專屬連結進入問卷，或於下方輸入你的 8 位專屬任務編號：</p>
+          ${state.tokenError ? `<div class="callout warn" style="font-size:13px;">${esc(state.tokenError)}</div>` : ''}
+          <input type="text" id="inp-manual-token" class="m-input" placeholder="例如：A8K3P9X2" style="text-transform:uppercase;letter-spacing:0.12em;font-weight:800;margin-bottom:12px;" />
+          <button type="button" id="btn-manual-token" class="btn btn-primary" style="width:100%;">進入問卷 →</button>
+        </div>`;
+        const btnGo = stage.querySelector('#btn-manual-token');
+        const inpTk = stage.querySelector('#inp-manual-token');
+        btnGo.onclick = () => initTokenSession(inpTk.value);
+        inpTk.onkeydown = e => { if (e.key === 'Enter') btnGo.click(); };
+        return;
+      }
+
+      // 0C. ALREADY COMPLETED TOKEN
+      if (scr === 'already-done') {
+        back.classList.add('invisible');
+        document.getElementById('bottom-bar').classList.add('hidden');
+        hTitle.textContent = '已完成提交';
+        hSub.textContent = state.token ? ('編號 ' + state.token) : '';
+        pFill.style.width = '100%';
+        const tc = state.tokenCompleted || {};
+        stage.innerHTML = `<div class="q-card" style="text-align:center;padding:30px 18px;margin-top:16px;">
+          <div style="font-size:46px;margin-bottom:8px;">✅</div>
+          <h2 style="margin:0 0 8px;font-size:20px;font-weight:800;">此專屬連結已完成提交</h2>
+          <p style="margin:0 0 12px;font-size:14px;color:var(--ink-2);">感謝你的參與！此任務問卷已記錄，無需重複填寫。</p>
+          ${tc.responseId ? `<div style="font-size:13px;color:var(--ink-3);margin-bottom:4px;">問卷編號：<strong class="tabular">${esc(tc.responseId)}</strong></div>` : ''}
+          ${tc.submittedAt ? `<div style="font-size:12.5px;color:var(--ink-3);margin-bottom:14px;">提交時間：<span class="tabular">${esc(tc.submittedAt)}</span></div>` : ''}
+          <div class="callout" style="text-align:left;font-size:13.5px;">如有任何查詢，請 Whatsapp <strong>55072207</strong> 聯絡項目負責同事。</div>
+        </div>`;
+        return;
+      }
+
+      // 1. INTRO (Q1 + Q2)
+      if (scr === 'intro') {
+        back.classList.add('invisible');
+        hTitle.textContent = '電訊服務神秘顧客問卷';
+        hSub.textContent = state.token ? ('編號 ' + state.token + (state.syncStatus ? (' · ' + state.syncStatus) : '')) : '';
+
+        stage.innerHTML = `
+          <span class="step-kicker">步驟 1 · 基本資料</span>
+          <h1 class="step-title">神秘顧客及評核類型</h1>
+          <p class="step-desc">請先填寫基本資料及選擇評核期數。系統會自動暫存進度。</p>
+
+          <div class="q-card">
+            <div class="q-card-head">Q1. 神秘顧客基本資料</div>
+            ${renderTextField('T_MS_1', { label: '神秘顧客姓名', placeholder: '請輸入姓名', required: true })}
+            ${renderTextField('T_MS_2', { label: '手機電話號碼', inputType: 'tel', placeholder: '例如：91234567', required: true })}
+            ${renderTextField('T_MS_3', { label: '評核的手機電訊商：', chips: TELCO_CHIPS, placeholder: '點選上方電訊商或自行輸入', required: true })}
+          </div>
+
+          <div class="q-card" data-fg="Type">
+            <div class="q-card-head">Q2. 是次進行的評核類型 <span class="req-star">*</span></div>
+            <div class="choice-list">
+              ${EVAL_TYPES.map(t => {
+                const sel = String(a.Type) === t.code;
+                return `<button type="button" class="choice-btn ${sel ? 'selected' : ''}" data-choice-key="Type" data-choice-val="${t.code}">
+                  <span class="choice-radio">${sel ? '✓' : ''}</span>
+                  <div><div>${esc(t.label)}</div><div style="font-size:12px;color:var(--ink-3);font-weight:500;">${esc(t.desc)}</div></div>
+                </button>`;
+              }).join('')}
+            </div>
+          </div>`;
+
+        bindInputs(stage);
+        bIn.innerHTML = `<button type="button" id="btn-next" class="btn btn-primary">下一步：電話評核資料 →</button>`;
+        bIn.querySelector('#btn-next').onclick = () => { if (validateKeys(['T_MS_1', 'T_MS_2', 'T_MS_3', 'Type'])) goNext(); };
+        return;
+      }
+
+      // 2. TEL INFO (Q3 + Q4 + Q5)
+      if (scr === 'tel-info') {
+        back.classList.remove('invisible');
+        hTitle.textContent = '電話評核資料';
+        hSub.textContent = `${a.T_MS_3 || ''} · 第${a.Type || ''}期任務`;
+
+        stage.innerHTML = `
+          <span class="step-kicker">步驟 2 · 電話評核</span>
+          <h1 class="step-title">電話評核日期及職員資料</h1>
+          <div class="q-card">
+            ${renderTextField('E_DATE', { label: 'Q3. 進行電話評核日期', inputType: 'date', required: true })}
+            ${renderTextField('T_Staff_1', { label: 'Q4-1. 職員姓名 (請註明先生/小姐)', placeholder: '例如：陳先生 / 李小姐', required: true })}
+            ${renderTextField('T_Staff_2', { label: 'Q4-2. 來電號碼 / 熱線號碼', inputType: 'tel', placeholder: '例如：28881010', required: true })}
+          </div>
+          <div class="q-card" data-fg="Q_5">
+            <div class="q-card-head">Q5. 職員推薦的月費計劃數量 <span class="req-star">*</span></div>
+            <div class="num-grid">
+              ${[1, 2, 3, 4, 5].map(n => `<button type="button" class="num-btn ${Number(a.Q_5) === n ? 'selected' : ''}" data-choice-key="Q_5" data-choice-val="${n}">${n}</button>`).join('')}
+            </div>
+          </div>`;
+
+        bindInputs(stage);
+        bIn.innerHTML = `<button type="button" id="btn-prev" class="btn btn-outline">上一頁</button><button type="button" id="btn-next" class="btn btn-primary">下一步：填寫月費計劃 →</button>`;
+        bIn.querySelector('#btn-prev').onclick = goPrev;
+        bIn.querySelector('#btn-next').onclick = () => { if (validateKeys(['E_DATE', 'T_Staff_1', 'T_Staff_2', 'Q_5'])) goNext(); };
+        return;
+      }
+
+      // 3. TEL PLANS (Q6..Q17) & STORE PLANS (Q24..Q35)
+      if (scr.startsWith('tel-plan:') || scr.startsWith('store-plan:')) {
+        const isStore = scr.startsWith('store-plan:');
+        const pIdx = Number(scr.split(':')[1] || 1);
+        const totalPlans = Number(isStore ? (a.Q_23 || 1) : (a.Q_5 || 1));
+
+        back.classList.remove('invisible');
+        hTitle.textContent = `${isStore ? '門市' : '電話'}月費計劃 (${pIdx}/${totalPlans})`;
+        hSub.textContent = `${a.T_MS_3 || ''} · 第${pIdx}個`;
+
+        stage.innerHTML = renderPlanScreenHtml(isStore, pIdx, totalPlans);
+        bindInputs(stage);
+
+        stage.querySelectorAll('[data-jump-plan]').forEach(btn => {
+          btn.onclick = () => goScreen((isStore ? 'store-plan:' : 'tel-plan:') + btn.dataset.jumpPlan);
+        });
+        const btnCopy = stage.querySelector('#btn-copy-prev');
+        if (btnCopy) {
+          btnCopy.onclick = () => {
+            const prevK = getPlanKeys(isStore, pIdx - 1);
+            const currK = getPlanKeys(isStore, pIdx);
+            Object.keys(currK).forEach(prop => { a[currK[prop]] = a[prevK[prop]] || ''; });
+            saveDraft();
+            render();
+            toast(`已複製第${pIdx - 1}個計劃資料 ✓`, 'pass');
+          };
+        }
+
+        const nextLabel = pIdx < totalPlans
+          ? `下一個計劃 (${pIdx + 1}/${totalPlans}) →`
+          : (isStore ? '下一步：整體觀感 (門市及三渠道) →' : '下一步：C. 通話過程 →');
+
+        bIn.innerHTML = `<button type="button" id="btn-prev" class="btn btn-outline">上一頁</button><button type="button" id="btn-next" class="btn btn-primary">${nextLabel}</button>`;
+        bIn.querySelector('#btn-prev').onclick = goPrev;
+        bIn.querySelector('#btn-next').onclick = () => {
+          if (!validateKeys(getRequiredKeysForPlan(isStore, pIdx))) return;
+          goNext();
+        };
+        return;
+      }
+
+      // 4. C. CALL PROCESS (Q18)
+      if (scr === 'tel-process') {
+        back.classList.remove('invisible');
+        const doneCnt = C1_ITEMS.filter(x => a[x.key] === 'Y' || a[x.key] === 'N').length;
+        hTitle.textContent = 'C. 通話過程';
+        hSub.textContent = `已完成 ${doneCnt} / ${C1_ITEMS.length} 項`;
+
+        stage.innerHTML = `
+          <span class="step-kicker">C. 通話過程 · ${doneCnt} / ${C1_ITEMS.length}</span>
+          <h1 class="step-title">(電話) 職員有沒有在通話過程中主動進行以下事項呢?</h1>
+          <p class="step-desc">請就每一項選擇 Y（有）或 N（沒有）。</p>
+          ${C1_ITEMS.map((item, idx) => {
+            const val = a[item.key] || '';
+            return `<div class="yn-card ${val ? ('ans-' + val) : ''}" data-yn="${item.key}">
+              <div class="yn-text">${idx + 1}. ${esc(item.text)} <span class="req-star">*</span></div>
+              <div class="yn-row">
+                <button type="button" class="yn-btn ${val === 'Y' ? 'sel-Y' : ''}" data-choice-key="${item.key}" data-choice-val="Y">Y（有）</button>
+                <button type="button" class="yn-btn ${val === 'N' ? 'sel-N' : ''}" data-choice-key="${item.key}" data-choice-val="N">N（沒有）</button>
+              </div>
+            </div>`;
+          }).join('')}`;
+
+        bindInputs(stage);
+        bIn.innerHTML = `<button type="button" id="btn-prev" class="btn btn-outline">上一頁</button><button type="button" id="btn-next" class="btn btn-primary">下一步：整體觀感 (電話) →</button>`;
+        bIn.querySelector('#btn-prev').onclick = goPrev;
+        bIn.querySelector('#btn-next').onclick = () => { if (validateKeys(C1_ITEMS.map(x => x.key))) goNext(); };
+        return;
+      }
+
+      // 5. D. OVERALL IMPRESSION - TEL (Q19 + Q20)
+      if (scr === 'tel-impression') {
+        back.classList.remove('invisible');
+        hTitle.textContent = 'D. 整體觀感 (電話)';
+        hSub.textContent = `${a.T_MS_3 || ''} · 電話評核總結`;
+
+        stage.innerHTML = `
+          <span class="step-kicker">D. 整體觀感 (電話)</span>
+          <h1 class="step-title">整體觀感 (電話)</h1>
+          ${TEL_D_ITEMS.map((item, idx) => {
+            const val = a[item.key] || '';
+            return `<div class="yn-card ${val ? ('ans-' + val) : ''}" data-yn="${item.key}">
+              <div class="yn-text">${idx + 1}. ${esc(item.text)} <span class="req-star">*</span></div>
+              <div class="yn-row">
+                <button type="button" class="yn-btn ${val === 'Y' ? 'sel-Y' : ''}" data-choice-key="${item.key}" data-choice-val="Y">Y（同意）</button>
+                <button type="button" class="yn-btn ${val === 'N' ? 'sel-N' : ''}" data-choice-key="${item.key}" data-choice-val="N">N（不同意）</button>
+              </div>
+            </div>`;
+          }).join('')}
+          <div class="q-card" style="margin-top:14px;">
+            <div class="q-card-head">整體觀感 (電話) · 詳細意見</div>
+            ${TEL_OE_ITEMS.map(it => renderTextField(it.key, it)).join('')}
+          </div>`;
+
+        bindInputs(stage);
+        const nextText = String(a.Type) === '3' ? '下一步：門市評核資料 →' : '下一步：確認及提交 →';
+        bIn.innerHTML = `<button type="button" id="btn-prev" class="btn btn-outline">上一頁</button><button type="button" id="btn-next" class="btn btn-primary">${nextText}</button>`;
+        bIn.querySelector('#btn-prev').onclick = goPrev;
+        bIn.querySelector('#btn-next').onclick = () => {
+          const req = TEL_D_ITEMS.map(x => x.key).concat(TEL_OE_ITEMS.filter(x => x.required).map(x => x.key));
+          if (validateKeys(req)) goNext();
+        };
+        return;
+      }
+
+      // 6. STORE INFO (Q21 + Q22 + Q23) — Type 3 Only
+      if (scr === 'store-info') {
+        back.classList.remove('invisible');
+        hTitle.textContent = '門市評核資料';
+        hSub.textContent = `${a.T_MS_3 || ''} · 第3期任務 (門市)`;
+
+        stage.innerHTML = `
+          <span class="step-kicker t-purple">STORE · 門市評核</span>
+          <h1 class="step-title">門市進行評核日期及職員資料</h1>
+          <div class="q-card">
+            ${renderTextField('Q_21', { label: 'Q21. 門市進行評核日期', inputType: 'date', required: true })}
+            ${renderTextField('T_Q_22_1', { label: 'Q22. 店舖探訪職員姓名', placeholder: '請輸入職員姓名', required: true })}
+          </div>
+          <div class="q-card" data-fg="Q_23">
+            <div class="q-card-head">Q23. 職員推薦的月費計劃數量 (門市) <span class="req-star">*</span></div>
+            <div class="num-grid">
+              ${[1, 2, 3, 4, 5].map(n => `<button type="button" class="num-btn ${Number(a.Q_23) === n ? 'selected' : ''}" data-choice-key="Q_23" data-choice-val="${n}">${n}</button>`).join('')}
+            </div>
+          </div>`;
+
+        bindInputs(stage);
+        bIn.innerHTML = `<button type="button" id="btn-prev" class="btn btn-outline">上一頁</button><button type="button" id="btn-next" class="btn btn-primary">下一步：填寫門市月費計劃 →</button>`;
+        bIn.querySelector('#btn-prev').onclick = goPrev;
+        bIn.querySelector('#btn-next').onclick = () => { if (validateKeys(['Q_21', 'T_Q_22_1', 'Q_23'])) goNext(); };
+        return;
+      }
+
+      // 7. STORE IMPRESSION + 3 CHANNELS (Q36 + Q37 + Q38) — Type 3 Only
+      if (scr === 'store-impression') {
+        back.classList.remove('invisible');
+        hTitle.textContent = '整體觀感 (門市及三渠道)';
+        hSub.textContent = `${a.T_MS_3 || ''} · 門市及跨渠道總結`;
+
+        stage.innerHTML = `
+          <span class="step-kicker t-purple">整體觀感 (門市)</span>
+          <h1 class="step-title">整體觀感 (門市)</h1>
+          ${WEB_D_ITEMS.map((item, idx) => {
+            const val = a[item.key] || '';
+            return `<div class="yn-card ${val ? ('ans-' + val) : ''}" data-yn="${item.key}">
+              <div class="yn-text">${idx + 1}. ${esc(item.text)} <span class="req-star">*</span></div>
+              <div class="yn-row">
+                <button type="button" class="yn-btn ${val === 'Y' ? 'sel-Y' : ''}" data-choice-key="${item.key}" data-choice-val="Y">Y（同意）</button>
+                <button type="button" class="yn-btn ${val === 'N' ? 'sel-N' : ''}" data-choice-key="${item.key}" data-choice-val="N">N（不同意）</button>
+              </div>
+            </div>`;
+          }).join('')}
+
+          <div class="q-card" style="margin-top:14px;">
+            <div class="q-card-head">整體觀感 (門市)</div>
+            ${STORE_OE_ITEMS.map(it => renderTextField(it.key, it)).join('')}
+          </div>
+
+          <div class="q-card">
+            <div class="q-card-head">整體觀感 (電話/門市/網頁或手機App 三個渠道)</div>
+            ${CHANNEL_OE_ITEMS.map(it => renderTextField(it.key, it)).join('')}
+          </div>`;
+
+        bindInputs(stage);
+        bIn.innerHTML = `<button type="button" id="btn-prev" class="btn btn-outline">上一頁</button><button type="button" id="btn-next" class="btn btn-primary">下一步：確認及提交 →</button>`;
+        bIn.querySelector('#btn-prev').onclick = goPrev;
+        bIn.querySelector('#btn-next').onclick = () => {
+          const req = WEB_D_ITEMS.map(x => x.key)
+            .concat(STORE_OE_ITEMS.filter(x => x.required).map(x => x.key))
+            .concat(CHANNEL_OE_ITEMS.filter(x => x.required).map(x => x.key));
+          if (validateKeys(req)) goNext();
+        };
+        return;
+      }
+
+      // 8. REVIEW & SUBMIT (Q39 / Q40 reminder)
+      if (scr === 'review') {
+        back.classList.remove('invisible');
+        hTitle.textContent = '確認及提交';
+        hSub.textContent = `${a.T_MS_1 || ''} · ${a.T_MS_3 || ''}`;
+
+        const typeObj = EVAL_TYPES.find(t => t.code === String(a.Type)) || { label: '' };
+        const isT3 = String(a.Type) === '3';
+        const reminderHtml = isT3
+          ? '請提交問卷後連同<strong style="color:#1d4ed8;">「通話記錄截圖」、「門市探訪錄音」及「線上續約計劃截圖」</strong>Whatsapp <strong>55072207</strong> 通知項目負責同事。'
+          : '請提交問卷後連同<strong style="color:#1d4ed8;">「通話記錄截圖」</strong> Whatsapp <strong>55072207</strong> 通知項目負責同事。';
+
+        stage.innerHTML = `
+          <span class="step-kicker t-pass">最後步驟 · 確認資料</span>
+          <h1 class="step-title">核對及提交問卷</h1>
+          <div class="summary-banner">
+            <div class="summary-row"><span class="summary-lbl">神秘顧客</span><span class="summary-val">${esc(a.T_MS_1)} (${esc(a.T_MS_2)})</span></div>
+            <div class="summary-row"><span class="summary-lbl">評核電訊商</span><span class="summary-val">${esc(a.T_MS_3)}</span></div>
+            <div class="summary-row"><span class="summary-lbl">評核類型</span><span class="summary-val">${esc(typeObj.label)}</span></div>
+            <div class="summary-row"><span class="summary-lbl">電話評核</span><span class="summary-val tabular">${esc(a.E_DATE)} · ${esc(a.T_Staff_1)} · ${esc(a.Q_5)} 個計劃</span></div>
+            ${isT3 ? `<div class="summary-row"><span class="summary-lbl">門市評核</span><span class="summary-val tabular">${esc(a.Q_21)} · ${esc(a.T_Q_22_1)} · ${esc(a.Q_23)} 個計劃</span></div>` : ''}
+          </div>
+          <div class="callout">${reminderHtml}</div>
+          <div class="q-card">
+            <div class="q-card-head">快速返回修改</div>
+            <div class="jump-row"><span>1. 基本資料及評核類型</span><button type="button" class="btn btn-outline btn-sm" data-go="intro">修改</button></div>
+            <div class="jump-row"><span>2. 電話職員及計劃 (${esc(a.Q_5)} 個)</span><button type="button" class="btn btn-outline btn-sm" data-go="tel-plan:1">修改</button></div>
+            <div class="jump-row"><span>3. 通話過程及電話整體觀感</span><button type="button" class="btn btn-outline btn-sm" data-go="tel-process">修改</button></div>
+            ${isT3 ? `<div class="jump-row"><span>4. 門市職員及計劃 (${esc(a.Q_23)} 個)</span><button type="button" class="btn btn-outline btn-sm" data-go="store-plan:1">修改</button></div>
+            <div class="jump-row" style="margin-bottom:0;"><span>5. 整體觀感 (門市及三渠道)</span><button type="button" class="btn btn-outline btn-sm" data-go="store-impression">修改</button></div>` : ''}
+          </div>`;
+
+        stage.querySelectorAll('[data-go]').forEach(btn => { btn.onclick = () => goScreen(btn.dataset.go); });
+        bIn.innerHTML = `<button type="button" id="btn-prev" class="btn btn-outline">上一頁</button><button type="button" id="btn-submit" class="btn btn-pass" ${state.submitting ? 'disabled' : ''}>${state.submitting ? '正在提交…' : '確認提交問卷 ✓'}</button>`;
+        bIn.querySelector('#btn-prev').onclick = goPrev;
+        bIn.querySelector('#btn-submit').onclick = submitSurvey;
+        return;
+      }
+
+      // 9. DONE
+      if (scr === 'done') {
+        back.classList.add('invisible');
+        hTitle.textContent = '提交完成';
+        hSub.textContent = '電訊服務神秘顧客問卷';
+
+        const r = state.lastResult || {};
+        const ra = r.answers || {};
+        const isT3 = String(ra.Type) === '3';
+        const typeObj = EVAL_TYPES.find(t => t.code === String(ra.Type)) || { label: '' };
+        const waMsg = isT3
+          ? `你好，我已完成提交 SMT MSP 問卷（編號：${r.responseId || ''}，姓名：${ra.T_MS_1 || ''}，電訊商：${ra.T_MS_3 || ''}，${typeObj.label}），現補發「通話記錄截圖」、「門市探訪錄音」及「線上續約計劃截圖」。`
+          : `你好，我已完成提交 SMT MSP 問卷（編號：${r.responseId || ''}，姓名：${ra.T_MS_1 || ''}，電訊商：${ra.T_MS_3 || ''}，${typeObj.label}），現補發「通話記錄截圖」。`;
+        const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waMsg)}`;
+        const reminderHtml = isT3
+          ? '請提交問卷後連同<strong style="color:#1d4ed8;">「通話記錄截圖」、「門市探訪錄音」及「線上續約計劃截圖」</strong>Whatsapp <strong>55072207</strong> 通知項目負責同事。'
+          : '請提交問卷後連同<strong style="color:#1d4ed8;">「通話記錄截圖」</strong> Whatsapp <strong>55072207</strong> 通知項目負責同事。';
+
+        stage.innerHTML = `
+          <div class="q-card" style="text-align:center;padding:28px 18px;">
+            <div style="font-size:46px;margin-bottom:8px;">${r.offline ? '📥' : '✅'}</div>
+            <h2 style="margin:0 0 6px;font-size:21px;font-weight:800;">${r.offline ? '已暫存於待上傳佇列' : '問卷已成功提交'}</h2>
+            <p style="margin:0 0 12px;color:var(--ink-2);font-size:14px;">${esc(ra.T_MS_1 || '')} · ${esc(ra.T_MS_3 || '')}</p>
+            ${r.responseId ? `<div style="font-size:13px;color:var(--ink-3);margin-bottom:14px;">問卷編號：<strong class="tabular">${esc(r.responseId)}</strong></div>` : ''}
+            ${r.offline ? `<div class="callout warn" style="text-align:left;font-size:13px;">網絡連線失敗，已安全暫存於本機。請按右上角選單補傳。</div>` : ''}
+            <div class="callout" style="text-align:left;">${reminderHtml}</div>
+            <a href="${esc(waUrl)}" target="_blank" rel="noopener" class="btn btn-wa">一鍵開啟 WhatsApp 通知同事 (55072207) ↗</a>
+          </div>`;
+
+        document.getElementById('bottom-bar').classList.add('hidden');
+      }
+
+      if (state.syncStatus && state.token && scr !== 'done' && scr !== 'token-gate' && scr !== 'already-done') {
+        hSub.textContent = `編號 ${state.token} · ${state.syncStatus}`;
+      }
+    }
+
+    // Boot: detect token injected by Apps Script doGet(?token=...) or URLSearchParams
+    (function boot() {
+      let tk = String(window.INITIAL_TOKEN || '').trim();
+      if (tk === '__INITIAL_TOKEN__') tk = '';
+      if (!tk) {
+        try {
+          const sp = new URLSearchParams(window.location.search);
+          tk = String(sp.get('token') || sp.get('t') || '').trim();
+        } catch (e) {}
+      }
+      initTokenSession(tk);
+    })();
+  </script>
+</body>
+</html>
